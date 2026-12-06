@@ -1465,58 +1465,69 @@
     }
   }
 
+  function playShutterNodes(ctx) {
+    const now = ctx.currentTime;
+
+    const triggerNoiseBurst = (startOffset, duration, freq, q, gainPeak) => {
+      const bufferSize = Math.floor(ctx.sampleRate * duration);
+      const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < bufferSize; i++) {
+        data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.28));
+      }
+
+      const source = ctx.createBufferSource();
+      source.buffer = buffer;
+
+      const filter = ctx.createBiquadFilter();
+      filter.type = "bandpass";
+      filter.frequency.setValueAtTime(freq, now + startOffset);
+      filter.Q.setValueAtTime(q, now + startOffset);
+
+      const gain = ctx.createGain();
+      gain.gain.setValueAtTime(gainPeak, now + startOffset);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + startOffset + duration);
+
+      source.connect(filter);
+      filter.connect(gain);
+      gain.connect(ctx.destination);
+      source.start(now + startOffset);
+    };
+
+    // Mechanical shutter curtain 1 (open) + subtle camera body thump
+    triggerNoiseBurst(0, 0.036, 2200, 1.3, 0.36);
+
+    const thumpOsc = ctx.createOscillator();
+    const thumpGain = ctx.createGain();
+    thumpOsc.type = "triangle";
+    thumpOsc.frequency.setValueAtTime(165, now);
+    thumpOsc.frequency.exponentialRampToValueAtTime(52, now + 0.032);
+    thumpGain.gain.setValueAtTime(0.22, now);
+    thumpGain.gain.exponentialRampToValueAtTime(0.001, now + 0.034);
+    thumpOsc.connect(thumpGain);
+    thumpGain.connect(ctx.destination);
+    thumpOsc.start(now);
+    thumpOsc.stop(now + 0.036);
+
+    // Mechanical shutter curtain 2 (close click)
+    triggerNoiseBurst(0.044, 0.03, 3600, 1.8, 0.3);
+    triggerNoiseBurst(0.048, 0.016, 5400, 2.2, 0.14);
+  }
+
   function playShutterSound() {
     if (!soundEnabled) return;
     try {
       const ctx = ensureAudioContext();
-      if (!ctx || ctx.state === "suspended") return;
-
-      const now = ctx.currentTime;
-
-      const triggerNoiseBurst = (startOffset, duration, freq, q, gainPeak) => {
-        const bufferSize = Math.floor(ctx.sampleRate * duration);
-        const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
-        const data = buffer.getChannelData(0);
-        for (let i = 0; i < bufferSize; i++) {
-          data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.28));
-        }
-
-        const source = ctx.createBufferSource();
-        source.buffer = buffer;
-
-        const filter = ctx.createBiquadFilter();
-        filter.type = "bandpass";
-        filter.frequency.setValueAtTime(freq, now + startOffset);
-        filter.Q.setValueAtTime(q, now + startOffset);
-
-        const gain = ctx.createGain();
-        gain.gain.setValueAtTime(gainPeak, now + startOffset);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + startOffset + duration);
-
-        source.connect(filter);
-        filter.connect(gain);
-        gain.connect(ctx.destination);
-        source.start(now + startOffset);
-      };
-
-      // Mechanical shutter curtain 1 (open) + subtle camera body thump
-      triggerNoiseBurst(0, 0.036, 2200, 1.3, 0.36);
-
-      const thumpOsc = ctx.createOscillator();
-      const thumpGain = ctx.createGain();
-      thumpOsc.type = "triangle";
-      thumpOsc.frequency.setValueAtTime(165, now);
-      thumpOsc.frequency.exponentialRampToValueAtTime(52, now + 0.032);
-      thumpGain.gain.setValueAtTime(0.22, now);
-      thumpGain.gain.exponentialRampToValueAtTime(0.001, now + 0.034);
-      thumpOsc.connect(thumpGain);
-      thumpGain.connect(ctx.destination);
-      thumpOsc.start(now);
-      thumpOsc.stop(now + 0.036);
-
-      // Mechanical shutter curtain 2 (close click)
-      triggerNoiseBurst(0.044, 0.03, 3600, 1.8, 0.3);
-      triggerNoiseBurst(0.048, 0.016, 5400, 2.2, 0.14);
+      if (!ctx) return;
+      if (ctx.state === "suspended") {
+        ctx.resume()
+          .then(() => {
+            if (ctx.state === "running") playShutterNodes(ctx);
+          })
+          .catch(() => {});
+        return;
+      }
+      playShutterNodes(ctx);
     } catch (_) {
       // Abaikan jika browser membatasi Web Audio API
     }
@@ -1528,11 +1539,13 @@
     const barEl = document.getElementById("preloader-bar");
     const statusEl = document.getElementById("preloader-status");
     const skipBtn = document.getElementById("preloader-skip");
+    const enterBtn = document.getElementById("preloader-enter");
 
     const unlockAudio = () => {
       ensureAudioContext();
     };
     window.addEventListener("pointerdown", unlockAudio, { once: true, passive: true });
+    window.addEventListener("touchstart", unlockAudio, { once: true, passive: true });
     window.addEventListener("keydown", unlockAudio, { once: true, passive: true });
 
     const revealSite = () => {
@@ -1580,7 +1593,17 @@
     }
 
     if (skipBtn) {
-      skipBtn.addEventListener("click", () => finishPreloader(true));
+      skipBtn.addEventListener("click", () => {
+        ensureAudioContext();
+        finishPreloader(true);
+      });
+    }
+
+    if (enterBtn) {
+      enterBtn.addEventListener("click", () => {
+        ensureAudioContext();
+        finishPreloader(false);
+      });
     }
 
     function step(now) {
@@ -1601,6 +1624,10 @@
 
       if (ratio < 1) {
         window.requestAnimationFrame(step);
+      } else if (enterBtn) {
+        preloaderEl.classList.add("is-ready");
+        enterBtn.hidden = false;
+        if (skipBtn) skipBtn.hidden = true;
       } else {
         finishPreloader(false);
       }

@@ -298,6 +298,32 @@ body.is-preloading {
   color: rgba(203, 213, 225, 0.78);
 }
 
+.preloader-enter-btn {
+  margin-top: 0.85rem;
+  min-height: 44px;
+  padding: 0.65rem 1.5rem;
+  border-radius: 999px;
+  border: 1px solid rgba(56, 217, 245, 0.55);
+  background: linear-gradient(135deg, #2563eb 0%, #0ea5e9 100%);
+  color: #ffffff;
+  font-family: var(--font-sans);
+  font-size: 0.88rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  box-shadow: 0 10px 26px rgba(37, 99, 235, 0.35);
+  transition: transform 180ms ease, box-shadow 180ms ease, filter 180ms ease;
+}
+
+.preloader-enter-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 14px 30px rgba(56, 217, 245, 0.35);
+  filter: brightness(1.06);
+}
+
+.preloader-enter-btn:active {
+  transform: scale(0.97);
+}
+
 .preloader-skip {
   min-height: 44px;
   padding: 0.35rem 0.9rem;
@@ -1355,16 +1381,17 @@ html[data-theme="light"] .section-divider-icon {
   text-align: left;
   padding: 10px 10px 14px;
   border-radius: 2px;
-  background-color: var(--bg-card);
-  border: 1px solid var(--border-subtle);
-  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.22);
+  background-color: #161a24;
+  color: var(--ink-primary);
+  border: 1px solid rgba(226, 232, 240, 0.22);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.06);
   transition: border-color 260ms ease, box-shadow 260ms ease, transform 220ms ease;
 }
 
 .photo-card:hover .photo-trigger,
 .photo-trigger:focus-visible {
-  border-color: rgba(96, 165, 250, 0.35);
-  box-shadow: 0 14px 32px rgba(56, 189, 248, 0.14);
+  border-color: rgba(226, 232, 240, 0.42);
+  box-shadow: 0 16px 34px rgba(0, 0, 0, 0.62), inset 0 1px 0 rgba(255, 255, 255, 0.1);
 }
 
 .photo-trigger:active {
@@ -1502,6 +1529,7 @@ html[data-theme="light"] .section-divider-icon {
   font-size: 1.05rem;
   font-weight: 600;
   line-height: 1.3;
+  color: var(--ink-primary);
 }
 
 .photo-meta {
@@ -3259,9 +3287,9 @@ html[data-theme="light"] .scroll-progress {
 
 /* Gallery Polaroid & Matboard Frames in Light Mode */
 html[data-theme="light"] .photo-trigger {
-  background-color: #ffffff;
-  border: 1px solid rgba(41, 35, 28, 0.14);
-  box-shadow: 0 10px 26px rgba(41, 35, 28, 0.08);
+  background-color: #fcfaf5;
+  border: 1px solid rgba(154, 91, 50, 0.18);
+  box-shadow: 0 10px 26px rgba(41, 35, 28, 0.09);
 }
 
 html[data-theme="light"] .photo-card:hover .photo-trigger,
@@ -3356,6 +3384,17 @@ html[data-theme="light"] .preloader-skip {
 html[data-theme="light"] .preloader-skip:hover {
   background-color: #ffffff;
   border-color: #9a5b32;
+}
+
+html[data-theme="light"] .preloader-enter-btn {
+  border-color: rgba(124, 68, 33, 0.45);
+  background: linear-gradient(135deg, #9a5b32 0%, #7c4421 100%);
+  color: #fffdf9;
+  box-shadow: 0 10px 26px rgba(124, 68, 33, 0.24);
+}
+
+html[data-theme="light"] .preloader-enter-btn:hover {
+  box-shadow: 0 14px 30px rgba(124, 68, 33, 0.32);
 }
 
 /* Intro CTA Buttons Harmonized with Dark & Light Palettes */
