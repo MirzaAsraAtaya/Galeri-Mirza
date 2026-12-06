@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mirza Asra Ataya | Portofolio Fotografi</title>
+  <meta name="description"
+    content="Portofolio fotografi Mirza Asra Ataya dari Samarinda: keseharian, ruang budaya, lanskap, dan potret dengan Sony A6400 dan Xiaomi 14T." />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Mirza Asra Ataya | Portofolio Fotografi" />
+  <meta property="og:description" content="Galeri fotografi digital oleh Mirza Asra Ataya" />
+  <meta property="og:image" content="assets/photos/foto-04.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@1&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap"
+    rel="stylesheet" />
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem("portfolio-theme");
+        if (t !== "light" && t !== "dark") {
+          t = window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+        }
+        document.documentElement.setAttribute("data-theme", t);
+      } catch (e) { }
+    })();
+  </script>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+
+<body>
+  <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
+  <!-- Photography Viewfinder & Aperture Preloader -->
+  <div class="preloader" id="preloader" role="status" aria-live="polite" aria-label="Memuat portofolio fotografi">
+    <div class="preloader-vf-corners" aria-hidden="true">
+      <span class="vf-corner vf-tl"></span>
+      <span class="vf-corner vf-tr"></span>
+      <span class="vf-corner vf-bl"></span>
+      <span class="vf-corner vf-br"></span>
+    </div>
+
+    <div class="preloader-hud preloader-hud-top" aria-hidden="true">
+      <span>SONY A6400 · 16-50MM</span>
+      <span>AF-C · RAW</span>
+    </div>
+
+    <div class="preloader-core">
+      <div class="preloader-aperture" id="preloader-aperture" aria-hidden="true">
+        <svg viewBox="0 0 120 120" width="92" height="92" fill="none">
+          <circle cx="60" cy="60" r="52" stroke="currentColor" stroke-width="1.4" opacity="0.35" />
+          <circle cx="60" cy="60" r="42" stroke="currentColor" stroke-width="1.2" stroke-dasharray="4 6"
+            opacity="0.5" />
+          <g class="aperture-blades" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+            <line x1="60" y1="18" x2="88" y2="54" />
+            <line x1="96" y1="39" x2="72" y2="79" />
+            <line x1="96" y1="81" x2="48" y2="81" />
+            <line x1="60" y1="102" x2="32" y2="66" />
+            <line x1="24" y1="81" x2="48" y2="41" />
+            <line x1="24" y1="39" x2="72" y2="39" />
+          </g>
+          <circle cx="60" cy="60" r="10" stroke="#38d9f5" stroke-width="1.8" />
+        </svg>
+      </div>
+
+      <div class="preloader-counter">
+        <span class="preloader-number" id="preloader-percent">0</span><span class="preloader-unit">%</span>
+      </div>
+
+      <div class="preloader-track" aria-hidden="true">
+        <div class="preloader-bar" id="preloader-bar"></div>
+      </div>
+
+      <p class="preloader-status" id="preloader-status">Membuka rana...</p>
+    </div>
+
+    <div class="preloader-hud preloader-hud-bottom">
+      <span aria-hidden="true">ISO 100 · f/3.5 · 1/250s</span>
+      <button type="button" class="preloader-skip" id="preloader-skip">Lewati</button>
+    </div>
+
+    <div class="preloader-flash" id="preloader-flash" aria-hidden="true"></div>
+  </div>
+
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="ambient-orb orb-blue" id="orb-blue"></div>
+    <div class="ambient-orb orb-purple" id="orb-purple"></div>
+    <canvas class="particle-canvas" id="particle-canvas"></canvas>
+  </div>
+
+  <!-- Custom Viewfinder Cursor (desktop fine-pointer only) -->
+  <div class="vf-cursor" id="vf-cursor" aria-hidden="true">
+    <span class="vf-cursor-ring"></span>
+    <span class="vf-cursor-dot"></span>
+    <span class="vf-cursor-label" id="vf-cursor-label">LIHAT</span>
+  </div>
+  <a href="#galeri" class="skip-link">Lewati ke galeri</a>
+
+  <!-- Floating Center Pill Navigation -->
+  <header class="floating-header" id="site-header">
+    <nav class="nav-pill" id="nav-pill" aria-label="Navigasi utama">
+      <div class="nav-pill-links" id="nav-pill-links">
+        <span class="nav-pill-indicator" id="nav-pill-indicator" aria-hidden="true"></span>
+        <a href="#intro" class="nav-pill-item is-active" data-nav-section="intro">Beranda</a>
+        <a href="#galeri" class="nav-pill-item" data-nav-section="galeri">Galeri</a>
+        <a href="#photobooth" class="nav-pill-item" data-nav-section="photobooth">Photobooth</a>
+        <a href="#tentang" class="nav-pill-item" data-nav-section="tentang">Tentang</a>
+      </div>
+
+      <span class="nav-pill-divider" aria-hidden="true"></span>
+
+      <button type="button" class="nav-pill-action" id="menu-toggle" aria-expanded="false" aria-controls="overlay-menu"
+        aria-label="Buka profil singkat">
+        <svg class="nav-action-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <rect x="3" y="5" width="18" height="14" rx="2" stroke="currentColor" stroke-width="1.9" />
+          <circle cx="12" cy="12" r="3.2" stroke="currentColor" stroke-width="1.9" />
+          <path d="M8.5 5L10 3H14L15.5 5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" />
+        </svg>
+        <span class="nav-action-label">Profil</span>
+      </button>
+
+      <button type="button" class="nav-pill-sound" id="sound-toggle" aria-label="Matikan efek suara" aria-pressed="true"
+        title="Aktifkan / matikan efek suara">
+        <svg class="sound-icon icon-sound-on" width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M11 5L6 9H3V15H6L11 19V5Z" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" />
+          <path d="M15.5 8.5C16.8 9.8 16.8 14.2 15.5 15.5" stroke="currentColor" stroke-width="1.9"
+            stroke-linecap="round" />
+          <path d="M18.6 5.8C21.2 8.8 21.2 15.2 18.6 18.2" stroke="currentColor" stroke-width="1.9"
+            stroke-linecap="round" />
+        </svg>
+        <svg class="sound-icon icon-sound-off" width="16" height="16" viewBox="0 0 24 24" fill="none"
+          aria-hidden="true">
+          <path d="M11 5L6 9H3V15H6L11 19V5Z" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" />
+          <path d="M22 9L16 15M16 9L22 15" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" />
+        </svg>
+      </button>
+
+      <button type="button" class="nav-pill-theme" id="theme-toggle" aria-label="Ubah ke mode terang"
+        aria-pressed="false" title="Ubah mode gelap / terang">
+        <svg class="theme-icon icon-moon" width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79Z" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+        <svg class="theme-icon icon-sun" width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <circle cx="12" cy="12" r="4.2" stroke="currentColor" stroke-width="2" />
+          <path
+            d="M12 2.5V5M12 19V21.5M4.93 4.93L6.7 6.7M17.3 17.3L19.07 19.07M2.5 12H5M19 12H21.5M4.93 19.07L6.7 17.3M17.3 6.7L19.07 4.93"
+            stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+        </svg>
+      </button>
+    </nav>
+  </header>
+
+  <!-- Profil Singkat Modal -->
+  <div class="overlay-menu" id="overlay-menu" role="dialog" aria-modal="true" aria-labelledby="overlay-name" hidden>
+    <div class="overlay-backdrop" data-close-menu></div>
+    <div class="overlay-panel overlay-panel--profile">
+      <div class="overlay-topbar">
+        <p class="overlay-label" id="overlay-menu-title">Profil Singkat</p>
+        <button type="button" class="overlay-close-btn" id="menu-close" aria-label="Tutup profil">
+          Tutup <span aria-hidden="true">✕</span>
+        </button>
+      </div>
+
+      <div class="overlay-info-card">
+        <p class="overlay-info-name" id="overlay-name">Mirza Asra Ataya</p>
+        <dl class="overlay-specs">
+          <div>
+            <dt>Domisili</dt>
+            <dd id="overlay-location">Samarinda, Kalimantan Timur</dd>
+          </div>
+          <div>
+            <dt>Kamera</dt>
+            <dd id="overlay-gear">Sony A6400 (16-50mm f/3.5-5.6) · Xiaomi 14T</dd>
+          </div>
+        </dl>
+        <a href="https://instagram.com/mirst_29" target="_blank" rel="noopener noreferrer" class="overlay-social-btn"
+          id="overlay-social-link">
+          Instagram @mirst_29
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <div class="studio-frame">
+    <main class="studio-main" id="top">
+      <!-- Split Hero inside Sony A6400 Viewfinder HUD -->
+      <section class="hero" id="intro" aria-label="Pengantar Portofolio">
+        <div class="hero-viewfinder">
+          <span class="vf-bracket vf-tl" aria-hidden="true"></span>
+          <span class="vf-bracket vf-tr" aria-hidden="true"></span>
+          <span class="vf-bracket vf-bl" aria-hidden="true"></span>
+          <span class="vf-bracket vf-br" aria-hidden="true"></span>
+
+          <div class="vf-hud-bar vf-hud-top" aria-hidden="true">
+            <div class="vf-hud-group">
+              <span class="vf-mode-badge">M</span>
+              <span>AF-C</span>
+              <span>RAW</span>
+              <span class="vf-rec-badge"><span class="vf-rec-dot"></span>STBY</span>
+            </div>
+            <div class="vf-hud-group">
+              <span class="vf-battery">
+                <span class="vf-battery-fill"></span>
+              </span>
+            </div>
+          </div>
+
+          <div class="hero-grid">
+            <div class="hero-copy">
+              <p class="hero-welcome hero-enter" style="--enter-delay: 80ms">Selamat Datang di</p>
+              <h1 class="hero-title hero-enter" style="--enter-delay: 160ms">
+                <span class="hero-name-gradient" id="hero-title">GALERI DIGITAL MIRZA</span>
+              </h1>
+              <p class="hero-subtitle hero-enter" id="hero-subtitle" style="--enter-delay: 200ms">
+                Setelah lihat-lihat foto di galeri, jangan lupa untuk mengabadikan momen kamu di photobooth ya!
+              </p>
+              <div class="hero-actions hero-enter" style="--enter-delay: 280ms">
+                <a href="#galeri" class="btn-primary">Lihat Galeri</a>
+                <a href="#photobooth" class="btn-secondary">Coba Photobooth</a>
+              </div>
+            </div>
+
+            <div class="hero-marquee-stage hero-enter" id="marquee-stage" style="--enter-delay: 220ms"
+              data-parallax="0.06" aria-label="Pratinjau karya pilihan">
+              <div class="marquee-fade marquee-fade-top" aria-hidden="true"></div>
+              <div class="marquee-fade marquee-fade-bottom" aria-hidden="true"></div>
+
+              <button type="button" class="marquee-pause-btn" id="marquee-toggle" aria-pressed="false"
+                aria-label="Jeda animasi galeri">
+                Jeda Gerak
+              </button>
+
+              <div class="marquee-columns" id="marquee-columns">
+                <div class="marquee-viewport">
+                  <div class="marquee-track track-up" id="marquee-col-1">
+                    <button type="button" class="marquee-item" data-photo-id="siluet-senja-tepian"
+                      aria-label="Buka foto Senja di Tepi Sungai">
+                      <img src="assets/thumbs/foto-04.webp" alt="Senja di Tepi Sungai" width="4000" height="2248"
+                        fetchpriority="high" decoding="async" />
+                    </button>
+                  </div>
+                </div>
+                <div class="marquee-viewport">
+                  <div class="marquee-track track-down" id="marquee-col-2">
+                    <button type="button" class="marquee-item" data-photo-id="percikan-api-bengkel"
+                      aria-label="Buka foto Percikan di Sudut Bengkel">
+                      <img src="assets/thumbs/foto-08.webp" alt="Percikan di Sudut Bengkel" width="3376" height="6000"
+                        decoding="async" />
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="vf-hud-bar vf-hud-bottom" aria-hidden="true">
+            <div class="vf-hud-group">
+              <span>1/250</span>
+              <span>F3.5</span>
+              <span>ISO 100</span>
+              <span>±0.0</span>
+            </div>
+            <div class="vf-hud-group">
+              <span>16-50MM</span>
+              <span class="vf-af-lock">● AF LOCK</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Editorial Quote Band (static + parallax) -->
+      <div class="kinetic-ticker" data-reveal>
+        <p class="kinetic-ticker-item" data-parallax="0.16" data-parallax-scale="true">A <em>photograph</em> IS THE
+          <em>pause</em> BUTTON OF <em>life</em>
+        </p>
+      </div>
+
+      <div class="studio-canvas">
+        <!-- Gallery Section -->
+        <section class="gallery-section" id="galeri" aria-label="Galeri Foto">
+          <div class="section-header-row" data-reveal>
+            <div>
+              <h2 class="section-heading">Galeri Karya</h2>
+              <p class="section-subheading">Klik foto mana saja untuk melihat ukuran penuh beserta cerita dan informasi
+                kamera.</p>
+            </div>
+            <p class="photo-count" id="photo-count" aria-live="polite">Memuat galeri...</p>
+          </div>
+
+          <div class="gallery-controls-row" data-reveal>
+            <div class="filter-bar" id="filter-bar" role="group" aria-label="Filter kategori foto">
+              <!-- Diisi otomatis oleh app.js -->
+            </div>
+
+            <div class="gallery-tools">
+              <div class="camera-filter-bar" id="camera-filter-bar" role="group" aria-label="Filter perangkat kamera">
+                <button type="button" class="cam-filter-btn is-active" data-cam-filter="Semua"
+                  aria-pressed="true">Semua</button>
+                <button type="button" class="cam-filter-btn" data-cam-filter="Sony A6400" aria-pressed="false">Sony
+                  A6400</button>
+                <button type="button" class="cam-filter-btn" data-cam-filter="Xiaomi 14T" aria-pressed="false">Xiaomi
+                  14T</button>
+              </div>
+
+              <div class="view-switcher" id="view-switcher" role="group" aria-label="Mode tampilan galeri">
+                <button type="button" class="view-btn is-active" data-view-mode="grid" aria-pressed="true">Grid</button>
+                <button type="button" class="view-btn" data-view-mode="spiral" aria-pressed="false">Spiral</button>
+                <button type="button" class="view-btn" data-view-mode="list" aria-pressed="false">List</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="gallery-grid" id="gallery-grid">
+            <!-- Kartu foto diisi otomatis oleh app.js -->
+          </div>
+        </section>
+
+        <div class="section-divider" aria-hidden="true">
+          <span class="section-divider-line"></span>
+          <span class="section-divider-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+              <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.5" opacity="0.7" />
+              <path d="M12 3L15.5 10.5M20.5 9L13.5 13M18.5 18.5L11.5 14M12 21L8.5 13.5M3.5 15L10.5 11M5.5 5.5L12.5 10"
+                stroke="currentColor" stroke-width="1.3" stroke-linecap="round" opacity="0.85" />
+              <circle cx="12" cy="12" r="2.2" fill="currentColor" />
+            </svg>
+          </span>
+          <span class="section-divider-line"></span>
+        </div>
+
+        <!-- Visitor Photobooth Section -->
+        <section class="photobooth-section" id="photobooth" aria-label="Photobooth Pengunjung">
+          <div class="section-header-row" data-reveal>
+            <div>
+              <h2 class="section-heading">Photobooth Pengunjung</h2>
+              <p class="section-subheading">Ambil foto diri Anda dengan bingkai khas studio, unduh hasilnya, atau pajang
+                di
+                dinding pengunjung. Foto Anda akan menjadi bagian dari galeri digital ini!</p>
+            </div>
+            <p class="photo-count" id="pb-wall-count" aria-live="polite">0 foto tersimpan</p>
+          </div>
+
+          <div class="pb-layout" data-reveal>
+            <div class="pb-booth-card">
+              <div class="pb-stage frame-polaroid" id="pb-stage">
+                <video class="pb-video" id="pb-video" autoplay playsinline muted></video>
+                <div class="pb-frame-overlay" id="pb-frame-overlay" aria-hidden="true">
+                  <span class="pb-frame-badge" id="pb-frame-badge">Cheese!</span>
+                </div>
+                <div class="pb-placeholder" id="pb-placeholder">
+                  <svg width="36" height="36" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <rect x="3" y="5" width="18" height="14" rx="2" stroke="currentColor" stroke-width="1.6" />
+                    <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.6" />
+                    <path d="M8 5L9.5 3H14.5L16 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+                  </svg>
+                  <p id="pb-status-msg">Kamera belum aktif. Nyalakan kamera untuk mulai berfoto.</p>
+                </div>
+                <div class="pb-countdown" id="pb-countdown" aria-live="assertive" hidden>3</div>
+                <div class="pb-flash" id="pb-flash" aria-hidden="true"></div>
+              </div>
+
+              <div class="pb-controls">
+                <div class="pb-control-group">
+                  <span class="pb-label">Pilih Frame</span>
+                  <div class="pb-chips" id="pb-frame-list" role="group" aria-label="Pilih frame photobooth">
+                    <button type="button" class="pb-chip is-active" data-pb-frame="polaroid" aria-pressed="true">Klasik
+                      Polaroid</button>
+                    <button type="button" class="pb-chip" data-pb-frame="film" aria-pressed="false">Film 35mm</button>
+                    <button type="button" class="pb-chip" data-pb-frame="neon" aria-pressed="false">Darkroom
+                      Neon</button>
+                    <button type="button" class="pb-chip" data-pb-frame="editorial"
+                      aria-pressed="false">Editorial</button>
+                  </div>
+                </div>
+
+                <div class="pb-control-group">
+                  <span class="pb-label">Filter Warna</span>
+                  <div class="pb-chips" id="pb-filter-list" role="group" aria-label="Pilih filter warna photobooth">
+                    <button type="button" class="pb-chip is-active" data-pb-filter="normal"
+                      aria-pressed="true">Normal</button>
+                    <button type="button" class="pb-chip" data-pb-filter="bw" aria-pressed="false">Monokrom</button>
+                    <button type="button" class="pb-chip" data-pb-filter="warm" aria-pressed="false">Film
+                      Hangat</button>
+                    <button type="button" class="pb-chip" data-pb-filter="cyan" aria-pressed="false">Malam Cyan</button>
+                  </div>
+                </div>
+
+                <div class="pb-control-group">
+                  <label class="pb-label" for="pb-caption-input">Nama atau Catatan (opsional)</label>
+                  <input type="text" id="pb-caption-input" class="pb-input" maxlength="34"
+                    placeholder="Tulis nama atau catatan singkat..." />
+                </div>
+
+                <div class="pb-actions">
+                  <button type="button" class="btn-primary" id="pb-cam-toggle">Nyalakan Kamera</button>
+                  <button type="button" class="btn-secondary pb-capture-btn" id="pb-capture-btn" disabled>
+                    Ambil Foto (3-2-1)
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div class="pb-wall-panel">
+              <div class="pb-wall-header">
+                <h3 class="pb-wall-title">Dinding Photobooth</h3>
+                <button type="button" class="pb-clear-btn" id="pb-clear-wall" hidden>Bersihkan Semua</button>
+              </div>
+              <div class="pb-wall-grid" id="pb-wall-grid">
+                <!-- Diisi otomatis oleh app.js -->
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <div class="section-divider" aria-hidden="true">
+          <span class="section-divider-line"></span>
+          <span class="section-divider-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+              <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.5" opacity="0.7" />
+              <path d="M12 3L15.5 10.5M20.5 9L13.5 13M18.5 18.5L11.5 14M12 21L8.5 13.5M3.5 15L10.5 11M5.5 5.5L12.5 10"
+                stroke="currentColor" stroke-width="1.3" stroke-linecap="round" opacity="0.85" />
+              <circle cx="12" cy="12" r="2.2" fill="currentColor" />
+            </svg>
+          </span>
+          <span class="section-divider-line"></span>
+        </div>
+
+        <!-- About Section -->
+        <section class="about-section" id="tentang" aria-label="Tentang Fotografer">
+          <div class="about-grid">
+            <div class="about-media" data-reveal data-parallax="0.045">
+              <figure class="portrait-frame" id="portrait-frame">
+                <img id="photographer-portrait" src="assets/photos/portrait-mirza.jpg"
+                  alt="Potret Mirza Asra Ataya di depan latar Sistem Informasi" width="682" height="1024" loading="lazy"
+                  decoding="async" />
+              </figure>
+            </div>
+
+            <div class="about-content" data-reveal>
+              <p class="section-kicker">Tentang Saya</p>
+              <h2 class="section-heading" id="about-heading">Mirza Asra Ataya</h2>
+              <div class="about-bio" id="about-bio"></div>
+
+              <div class="about-meta-grid">
+                <div class="meta-card">
+                  <h3>Domisili</h3>
+                  <p id="about-location">Samarinda, Kalimantan Timur</p>
+                </div>
+                <div class="meta-card">
+                  <h3>Fokus Karya</h3>
+                  <p id="about-focus">Street, Potret, Lanskap &amp; Budaya</p>
+                </div>
+                <div class="meta-card">
+                  <h3>Perlengkapan Utama</h3>
+                  <p id="about-gear">Sony A6400 (16-50mm f/3.5-5.6) · Xiaomi 14T</p>
+                </div>
+              </div>
+
+              <div class="about-social-row">
+                <div class="social-links" id="social-links"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Minimal Footer -->
+        <footer class="site-footer site-footer--minimal">
+          <div class="footer-bottom">
+            <p id="footer-copy">© 2026 Mirza Asra Ataya. Seluruh hak cipta dilindungi.</p>
+            <a href="#intro" class="back-to-top">Kembali ke atas</a>
+          </div>
+        </footer>
+      </div>
+    </main>
+  </div>
+
+  <!-- Floating Mini Music Player -->
+  <aside class="music-player-pill" id="music-player" aria-label="Pemutar musik latar">
+    <audio id="bg-music" src="assets/audio/an-art-gallery.mp3" loop preload="metadata"></audio>
+    <button type="button" class="music-play-btn" id="music-toggle" aria-pressed="false"
+      aria-label="Putar lagu An Art Gallery Could Never Be as Unique as You oleh mrld">
+      <svg class="music-icon icon-play" width="15" height="15" viewBox="0 0 24 24" fill="currentColor"
+        aria-hidden="true">
+        <path
+          d="M7 5.25C7 4.44 7.89 3.95 8.57 4.39L19.14 11.14C19.77 11.54 19.77 12.46 19.14 12.86L8.57 19.61C7.89 20.05 7 19.56 7 18.75V5.25Z" />
+      </svg>
+      <svg class="music-icon icon-pause" width="15" height="15" viewBox="0 0 24 24" fill="currentColor"
+        aria-hidden="true">
+        <rect x="6" y="4.5" width="4.2" height="15" rx="1.2" />
+        <rect x="13.8" y="4.5" width="4.2" height="15" rx="1.2" />
+      </svg>
+    </button>
+    <div class="music-meta">
+      <span class="music-title" title="An Art Gallery Could Never Be as Unique as You">An Art Gallery Could Never Be as
+        Unique as You</span>
+      <span class="music-artist" id="music-status">mrld</span>
+    </div>
+    <div class="music-eq" aria-hidden="true">
+      <span class="eq-bar"></span>
+      <span class="eq-bar"></span>
+      <span class="eq-bar"></span>
+    </div>
+  </aside>
+
+  <!-- Lightbox Layar Penuh -->
+  <div class="lightbox is-darkroom" id="lightbox" role="dialog" aria-modal="true" aria-labelledby="lb-title" hidden>
+    <div class="lightbox-backdrop" data-close-lightbox></div>
+    <div class="lightbox-shell">
+      <div class="lightbox-topbar">
+        <span class="lightbox-counter" id="lb-counter">1 / 1</span>
+        <div class="lightbox-actions">
+          <button type="button" class="lb-btn" id="lb-slideshow-toggle" aria-pressed="false"
+            title="Putar slideshow otomatis">
+            Slideshow
+          </button>
+          <button type="button" class="lb-btn" id="lb-zoom-toggle" aria-pressed="false" title="Perbesar foto (Zoom 2x)">
+            Zoom
+          </button>
+          <button type="button" class="lb-btn" id="lb-copy-link" title="Salin tautan langsung foto ini">
+            Salin Link
+          </button>
+          <button type="button" class="lb-btn lb-theme-toggle" id="lb-theme-toggle" aria-pressed="true"
+            title="Ubah latar pratinjau (Terang / Gelap)">
+            Mode Terang
+          </button>
+          <button type="button" class="lb-btn lb-close" id="lb-close" aria-label="Tutup pratinjau">
+            Tutup <span aria-hidden="true">✕</span>
+          </button>
+        </div>
+        <div class="lb-slideshow-track" aria-hidden="true">
+          <div class="lb-slideshow-fill" id="lb-slideshow-fill"></div>
+        </div>
+      </div>
+
+      <div class="lightbox-body">
+        <div class="lightbox-stage" id="lightbox-stage">
+          <button type="button" class="lb-nav lb-prev" id="lb-prev" aria-label="Foto sebelumnya">
+            <span aria-hidden="true">‹</span>
+          </button>
+          <figure class="lb-figure" id="lb-figure">
+            <img id="lb-image" src="" alt="" decoding="async" />
+          </figure>
+          <button type="button" class="lb-nav lb-next" id="lb-next" aria-label="Foto berikutnya">
+            <span aria-hidden="true">›</span>
+          </button>
+          <div class="lb-camera-hud" id="lb-camera-hud" aria-label="Telemetri kamera"></div>
+        </div>
+
+        <aside class="lightbox-sidebar" aria-label="Informasi dan detail kamera">
+          <p class="lb-category" id="lb-category"></p>
+          <h2 class="lb-title" id="lb-title"></h2>
+          <p class="lb-meta-line" id="lb-location-date"></p>
+          <p class="lb-story" id="lb-story"></p>
+
+          <div class="lb-exif-section">
+            <h3>Detail Teknis &amp; Kamera</h3>
+            <dl class="lb-exif-grid" id="lb-exif-grid"></dl>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </div>
+
+  <script src="data/portfolio.js" defer></script>
+  <script src="app.js" defer></script>
+</body>
+
+</html>
