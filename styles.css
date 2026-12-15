@@ -2210,47 +2210,116 @@ html[data-theme="light"] .kinetic-ticker-item em {
   color: #2563eb;
 }
 
-/* Gallery Controls Row + 3-Mode View Switcher (#1) */
+/* Gallery Controls Row + Centered Dropdown Menus */
 .gallery-controls-row {
+  position: relative;
+  z-index: 25;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
+  justify-content: center;
+  gap: 0.75rem;
   margin-bottom: 2rem;
 }
 
-.gallery-controls-row .filter-bar {
-  margin-bottom: 0;
+.gallery-dropdown {
+  position: relative;
 }
 
-.view-switcher {
+.gallery-dropdown-trigger {
   display: inline-flex;
   align-items: center;
-  gap: 0.25rem;
-  padding: 4px;
+  gap: 0.45rem;
+  min-height: 44px;
+  padding: 0.48rem 0.95rem 0.48rem 1.05rem;
   border-radius: 999px;
   background-color: var(--bg-card);
-  border: 1px solid var(--border-subtle);
-}
-
-.view-btn {
-  min-height: 40px;
-  padding: 0.35rem 0.95rem;
-  border-radius: 999px;
-  font-size: 0.82rem;
+  border: 1px solid var(--border-control);
+  color: var(--ink-primary);
+  font-size: 0.84rem;
   font-weight: 600;
-  color: var(--ink-secondary);
-  transition: background-color 180ms ease, color 180ms ease, border-color 180ms ease;
+  white-space: nowrap;
+  transition: border-color 180ms ease, background-color 180ms ease, box-shadow 180ms ease;
 }
 
-.view-btn:hover {
+.gallery-dropdown-trigger:hover,
+.gallery-dropdown.is-open .gallery-dropdown-trigger {
+  border-color: var(--accent);
+  background-color: var(--bg-elevated);
+}
+
+.dropdown-kicker {
+  color: var(--ink-muted);
+  font-weight: 500;
+}
+
+.dropdown-value {
   color: var(--ink-primary);
 }
 
-.view-btn.is-active {
-  background-color: var(--btn-primary-bg);
-  color: var(--btn-primary-ink);
+.dropdown-chevron {
+  color: var(--ink-secondary);
+  flex-shrink: 0;
+  transition: transform 200ms ease;
+}
+
+.gallery-dropdown.is-open .dropdown-chevron {
+  transform: rotate(180deg);
+}
+
+.gallery-dropdown-menu {
+  position: absolute;
+  top: calc(100% + 0.5rem);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 40;
+  min-width: 195px;
+  max-width: calc(100vw - 2rem);
+  padding: 0.4rem;
+  border-radius: 14px;
+  background-color: var(--overlay-panel-bg);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--border-control);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.38);
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.gallery-dropdown-menu[hidden] {
+  display: none;
+}
+
+.gallery-dropdown-menu .filter-btn,
+.gallery-dropdown-menu .cam-filter-btn,
+.gallery-dropdown-menu .view-btn {
+  width: 100%;
+  min-height: 40px;
+  padding: 0.48rem 0.85rem;
+  border-radius: 9px;
+  border: none;
+  background: transparent;
+  color: var(--ink-secondary);
+  font-size: 0.84rem;
+  font-weight: 600;
+  text-align: left;
+  white-space: nowrap;
+  transition: background-color 160ms ease, color 160ms ease;
+}
+
+.gallery-dropdown-menu .filter-btn:hover,
+.gallery-dropdown-menu .cam-filter-btn:hover,
+.gallery-dropdown-menu .view-btn:hover {
+  background-color: rgba(148, 163, 184, 0.14);
+  color: var(--ink-primary);
+}
+
+.gallery-dropdown-menu .filter-btn.is-active,
+.gallery-dropdown-menu .cam-filter-btn.is-active,
+.gallery-dropdown-menu .view-btn.is-active {
+  background-color: rgba(96, 165, 250, 0.22);
+  color: #ffffff;
 }
 
 /* Spiral 3D Gallery Mode (#1) */
@@ -2544,39 +2613,24 @@ html[data-theme="light"] .kinetic-ticker-item em {
   gap: 0.65rem;
 }
 
-.camera-filter-bar {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.25rem;
-  padding: 4px;
-  border-radius: 999px;
-  background-color: var(--bg-card);
-  border: 1px solid var(--border-subtle);
+html[data-theme="light"] .gallery-dropdown-menu {
+  background-color: #fffdf9;
+  border-color: rgba(41, 35, 28, 0.2);
+  box-shadow: 0 18px 40px rgba(41, 35, 28, 0.14);
 }
 
-.cam-filter-btn {
-  min-height: 40px;
-  padding: 0.35rem 0.85rem;
-  border-radius: 999px;
-  font-size: 0.8rem;
-  font-weight: 600;
-  color: var(--ink-secondary);
-  white-space: nowrap;
-  transition: background-color 180ms ease, color 180ms ease;
+html[data-theme="light"] .gallery-dropdown-menu .filter-btn:hover,
+html[data-theme="light"] .gallery-dropdown-menu .cam-filter-btn:hover,
+html[data-theme="light"] .gallery-dropdown-menu .view-btn:hover {
+  background-color: rgba(154, 91, 50, 0.08);
+  color: #1a1816;
 }
 
-.cam-filter-btn:hover {
-  color: var(--ink-primary);
-}
-
-.cam-filter-btn.is-active {
-  background-color: rgba(96, 165, 250, 0.22);
-  color: var(--ink-primary);
-}
-
-html[data-theme="light"] .cam-filter-btn.is-active {
-  background-color: rgba(37, 99, 235, 0.14);
-  color: #1d4ed8;
+html[data-theme="light"] .gallery-dropdown-menu .filter-btn.is-active,
+html[data-theme="light"] .gallery-dropdown-menu .cam-filter-btn.is-active,
+html[data-theme="light"] .gallery-dropdown-menu .view-btn.is-active {
+  background-color: rgba(154, 91, 50, 0.15);
+  color: #7c4421;
 }
 
 /* Lightbox Slideshow Progress Bar */

@@ -293,12 +293,34 @@
           </div>
 
           <div class="gallery-controls-row" data-reveal>
-            <div class="filter-bar" id="filter-bar" role="group" aria-label="Filter kategori foto">
-              <!-- Diisi otomatis oleh app.js -->
+            <div class="gallery-dropdown" data-gallery-dropdown="category">
+              <button type="button" class="gallery-dropdown-trigger" id="category-dropdown-trigger" aria-expanded="false"
+                aria-haspopup="true" aria-controls="filter-bar">
+                <span class="dropdown-kicker">Kategori:</span>
+                <span class="dropdown-value" id="category-dropdown-label">Semua</span>
+                <svg class="dropdown-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path d="M6 9L12 15L18 9" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                    stroke-linejoin="round" />
+                </svg>
+              </button>
+              <div class="gallery-dropdown-menu filter-bar" id="filter-bar" role="group"
+                aria-label="Filter kategori foto" hidden>
+                <!-- Diisi otomatis oleh app.js -->
+              </div>
             </div>
 
-            <div class="gallery-tools">
-              <div class="camera-filter-bar" id="camera-filter-bar" role="group" aria-label="Filter perangkat kamera">
+            <div class="gallery-dropdown" data-gallery-dropdown="camera">
+              <button type="button" class="gallery-dropdown-trigger" id="camera-dropdown-trigger" aria-expanded="false"
+                aria-haspopup="true" aria-controls="camera-filter-bar">
+                <span class="dropdown-kicker">Perangkat:</span>
+                <span class="dropdown-value" id="camera-dropdown-label">Semua</span>
+                <svg class="dropdown-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path d="M6 9L12 15L18 9" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                    stroke-linejoin="round" />
+                </svg>
+              </button>
+              <div class="gallery-dropdown-menu camera-filter-bar" id="camera-filter-bar" role="group"
+                aria-label="Filter perangkat kamera" hidden>
                 <button type="button" class="cam-filter-btn is-active" data-cam-filter="Semua"
                   aria-pressed="true">Semua</button>
                 <button type="button" class="cam-filter-btn" data-cam-filter="Sony A6400" aria-pressed="false">Sony
@@ -306,8 +328,20 @@
                 <button type="button" class="cam-filter-btn" data-cam-filter="Xiaomi 14T" aria-pressed="false">Xiaomi
                   14T</button>
               </div>
+            </div>
 
-              <div class="view-switcher" id="view-switcher" role="group" aria-label="Mode tampilan galeri">
+            <div class="gallery-dropdown" data-gallery-dropdown="view">
+              <button type="button" class="gallery-dropdown-trigger" id="view-dropdown-trigger" aria-expanded="false"
+                aria-haspopup="true" aria-controls="view-switcher">
+                <span class="dropdown-kicker">Tampilan:</span>
+                <span class="dropdown-value" id="view-dropdown-label">Grid</span>
+                <svg class="dropdown-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path d="M6 9L12 15L18 9" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                    stroke-linejoin="round" />
+                </svg>
+              </button>
+              <div class="gallery-dropdown-menu view-switcher" id="view-switcher" role="group"
+                aria-label="Mode tampilan galeri" hidden>
                 <button type="button" class="view-btn is-active" data-view-mode="grid" aria-pressed="true">Grid</button>
                 <button type="button" class="view-btn" data-view-mode="spiral" aria-pressed="false">Spiral</button>
                 <button type="button" class="view-btn" data-view-mode="list" aria-pressed="false">List</button>

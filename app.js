@@ -60,6 +60,9 @@
   const marqueeCol2El = document.getElementById("marquee-col-2");
 
   const filterBarEl = document.getElementById("filter-bar");
+  const categoryDropdownLabelEl = document.getElementById("category-dropdown-label");
+  const cameraDropdownLabelEl = document.getElementById("camera-dropdown-label");
+  const viewDropdownLabelEl = document.getElementById("view-dropdown-label");
   const photoCountEl = document.getElementById("photo-count");
   const galleryGridEl = document.getElementById("gallery-grid");
 
@@ -315,9 +318,58 @@
     ];
   }
 
+  function closeAllGalleryDropdowns(exceptDropdown = null) {
+    document.querySelectorAll("[data-gallery-dropdown]").forEach((dropdown) => {
+      if (dropdown === exceptDropdown) return;
+      const trigger = dropdown.querySelector(".gallery-dropdown-trigger");
+      const menu = dropdown.querySelector(".gallery-dropdown-menu");
+      dropdown.classList.remove("is-open");
+      if (trigger) trigger.setAttribute("aria-expanded", "false");
+      if (menu) menu.hidden = true;
+    });
+  }
+
+  function initGalleryDropdowns() {
+    const dropdowns = Array.from(document.querySelectorAll("[data-gallery-dropdown]"));
+    if (dropdowns.length === 0) return;
+
+    dropdowns.forEach((dropdown) => {
+      const trigger = dropdown.querySelector(".gallery-dropdown-trigger");
+      const menu = dropdown.querySelector(".gallery-dropdown-menu");
+      if (!trigger || !menu) return;
+
+      trigger.addEventListener("click", (event) => {
+        event.stopPropagation();
+        const willOpen = menu.hidden;
+        closeAllGalleryDropdowns(dropdown);
+        dropdown.classList.toggle("is-open", willOpen);
+        trigger.setAttribute("aria-expanded", String(willOpen));
+        menu.hidden = !willOpen;
+        playUiClick();
+      });
+    });
+
+    document.addEventListener("click", (event) => {
+      if (!event.target.closest("[data-gallery-dropdown]")) {
+        closeAllGalleryDropdowns();
+      }
+    });
+
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") {
+        closeAllGalleryDropdowns();
+      }
+    });
+  }
+
   function renderFilters() {
     const categories = getCategories();
     filterBarEl.innerHTML = "";
+
+    const activeEntry = categories.find((item) => item.name === activeCategory) || categories[0];
+    if (categoryDropdownLabelEl && activeEntry) {
+      categoryDropdownLabelEl.textContent = `${activeEntry.name} (${activeEntry.count})`;
+    }
 
     categories.forEach(({ name, count }) => {
       const btn = document.createElement("button");
@@ -330,6 +382,7 @@
         activeCategory = name;
         renderFilters();
         renderGallery();
+        closeAllGalleryDropdowns();
       });
       filterBarEl.appendChild(btn);
     });
@@ -1685,14 +1738,23 @@
     buttons.forEach((btn) => {
       btn.addEventListener("click", () => {
         const mode = btn.dataset.viewMode;
-        if (!mode || mode === galleryViewMode) return;
-        galleryViewMode = mode;
-        buttons.forEach((b) => {
-          const active = b.dataset.viewMode === mode;
-          b.classList.toggle("is-active", active);
-          b.setAttribute("aria-pressed", String(active));
-        });
-        renderGallery();
+        if (!mode) {
+          closeAllGalleryDropdowns();
+          return;
+        }
+        if (mode !== galleryViewMode) {
+          galleryViewMode = mode;
+          buttons.forEach((b) => {
+            const active = b.dataset.viewMode === mode;
+            b.classList.toggle("is-active", active);
+            b.setAttribute("aria-pressed", String(active));
+          });
+          if (viewDropdownLabelEl) {
+            viewDropdownLabelEl.textContent = btn.textContent.trim();
+          }
+          renderGallery();
+        }
+        closeAllGalleryDropdowns();
       });
     });
   }
@@ -1817,14 +1879,19 @@
       camBtns.forEach((btn) => {
         btn.addEventListener("click", () => {
           const cam = btn.dataset.camFilter || "Semua";
-          if (cam === activeCamera) return;
-          activeCamera = cam;
-          camBtns.forEach((b) => {
-            const active = b.dataset.camFilter === cam;
-            b.classList.toggle("is-active", active);
-            b.setAttribute("aria-pressed", String(active));
-          });
-          renderGallery();
+          if (cam !== activeCamera) {
+            activeCamera = cam;
+            camBtns.forEach((b) => {
+              const active = b.dataset.camFilter === cam;
+              b.classList.toggle("is-active", active);
+              b.setAttribute("aria-pressed", String(active));
+            });
+            if (cameraDropdownLabelEl) {
+              cameraDropdownLabelEl.textContent = cam;
+            }
+            renderGallery();
+          }
+          closeAllGalleryDropdowns();
         });
       });
     }
@@ -2504,6 +2571,7 @@
 
   initSoundControl();
   initMusicPlayer();
+  initGalleryDropdowns();
   initViewSwitcher();
   initGalleryExtras();
   initLightboxExtras();
