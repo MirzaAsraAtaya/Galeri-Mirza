@@ -475,6 +475,19 @@
       trigger.className = "photo-trigger";
       trigger.setAttribute("aria-label", `Buka foto ${photo.title}`);
       trigger.addEventListener("click", () => openLightbox(index, trigger));
+      if (!prefersReducedMotion.matches && window.matchMedia("(pointer: fine)").matches) {
+        trigger.addEventListener("pointermove", (e) => {
+          const rect = trigger.getBoundingClientRect();
+          const nx = (e.clientX - rect.left) / rect.width - 0.5;
+          const ny = (e.clientY - rect.top) / rect.height - 0.5;
+          trigger.style.setProperty("--tilt-x", `${(-ny * 4).toFixed(2)}deg`);
+          trigger.style.setProperty("--tilt-y", `${(nx * 4).toFixed(2)}deg`);
+        });
+        trigger.addEventListener("pointerleave", () => {
+          trigger.style.removeProperty("--tilt-x");
+          trigger.style.removeProperty("--tilt-y");
+        });
+      }
 
       const frame = document.createElement("div");
       frame.className = "photo-frame";
@@ -524,6 +537,22 @@
       trigger.appendChild(frame);
       trigger.appendChild(caption);
       article.appendChild(trigger);
+
+      const likeBtn = document.createElement("button");
+      likeBtn.type = "button";
+      const isLiked = likedPhotoIds.has(photo.id);
+      const likeCount = photoLikeCounts.get(photo.id) || 0;
+      likeBtn.className = `photo-like-btn${isLiked ? " is-liked" : ""}`;
+      likeBtn.setAttribute("data-like-photo-id", photo.id);
+      likeBtn.setAttribute("aria-pressed", String(isLiked));
+      likeBtn.setAttribute("aria-label", `Beri apresiasi untuk ${photo.title}`);
+      likeBtn.innerHTML = `<svg class="like-heart-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg><span data-like-count>${likeCount}</span>`;
+      likeBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        togglePhotoLike(photo.id);
+      });
+      article.appendChild(likeBtn);
+
       galleryGridEl.appendChild(article);
     });
 
@@ -763,10 +792,142 @@
     });
   }
 
+  const lbLoupeEl = document.getElementById("lb-loupe");
+  const lbLikeBtn = document.getElementById("lb-like-btn");
+  const lbLikeCountEl = document.getElementById("lb-like-count");
+  const finePointerQuery = window.matchMedia("(pointer: fine)");
+
+  const LIKES_STORAGE_KEY = "portfolio-photo-likes";
+  const photoLikeCounts = new Map();
+  let likedPhotoIds = new Set();
+
+  try {
+    const rawLikes = localStorage.getItem(LIKES_STORAGE_KEY);
+    if (rawLikes) {
+      const parsedLikes = JSON.parse(rawLikes);
+      if (Array.isArray(parsedLikes)) likedPhotoIds = new Set(parsedLikes);
+    }
+  } catch (_) {
+    likedPhotoIds = new Set();
+  }
+
+  function saveLikedPhotoIds() {
+    try {
+      localStorage.setItem(LIKES_STORAGE_KEY, JSON.stringify(Array.from(likedPhotoIds)));
+    } catch (_) {
+      // Abaikan
+    }
+  }
+
+  function getSupabaseConfig() {
+    const pbCfg = window.PORTFOLIO_DATA?.photobooth || {};
+    const rawUrl = String(pbCfg.supabaseUrl || "").trim();
+    let url = rawUrl.replace(/\/rest\/v1\/?$/i, "").replace(/\/+$/, "");
+    try {
+      if (url) url = new URL(url).origin;
+    } catch (_) {
+      // Gunakan nilai apa adanya
+    }
+    const anonKey = String(pbCfg.supabaseAnonKey || "").trim();
+    const bucketName = String(pbCfg.bucketName || "photobooth").trim() || "photobooth";
+    return {
+      url,
+      anonKey,
+      bucketName,
+      enabled: Boolean(url && anonKey)
+    };
+  }
+
+  function buildSupabaseHeaders(anonKey, extra = {}) {
+    const headers = { apikey: anonKey, ...extra };
+    if (!anonKey.startsWith("sb_publishable_")) {
+      headers.Authorization = `Bearer ${anonKey}`;
+    }
+    return headers;
+  }
+
+  function syncLikeButtons(photoId) {
+    const count = photoLikeCounts.get(photoId) || 0;
+    const isLiked = likedPhotoIds.has(photoId);
+
+    document.querySelectorAll(`[data-like-photo-id="${CSS.escape(photoId)}"]`).forEach((btn) => {
+      btn.classList.toggle("is-liked", isLiked);
+      btn.setAttribute("aria-pressed", String(isLiked));
+      const countSpan = btn.querySelector("[data-like-count]");
+      if (countSpan) countSpan.textContent = String(count);
+    });
+
+    const currentPhoto = filteredPhotos[currentIndex];
+    if (lbLikeBtn && currentPhoto && currentPhoto.id === photoId) {
+      lbLikeBtn.classList.toggle("is-liked", isLiked);
+      lbLikeBtn.setAttribute("aria-pressed", String(isLiked));
+      if (lbLikeCountEl) lbLikeCountEl.textContent = String(count);
+    }
+  }
+
+  async function fetchPhotoLikes() {
+    const cfg = getSupabaseConfig();
+    if (!cfg.enabled) return;
+    try {
+      const res = await fetch(`${cfg.url}/rest/v1/photo_likes?select=photo_id,likes_count`, {
+        headers: buildSupabaseHeaders(cfg.anonKey)
+      });
+      if (!res.ok) return;
+      const rows = await res.json();
+      if (!Array.isArray(rows)) return;
+      rows.forEach((row) => {
+        if (row && row.photo_id) {
+          photoLikeCounts.set(row.photo_id, Number(row.likes_count) || 0);
+          syncLikeButtons(row.photo_id);
+        }
+      });
+    } catch (_) {
+      // Abaikan jika tabel belum dibuat di Supabase
+    }
+  }
+
+  async function togglePhotoLike(photoId) {
+    if (!photoId) return;
+    const wasLiked = likedPhotoIds.has(photoId);
+    const delta = wasLiked ? -1 : 1;
+    const prevCount = photoLikeCounts.get(photoId) || 0;
+    const optimistic = Math.max(0, prevCount + delta);
+
+    if (wasLiked) likedPhotoIds.delete(photoId);
+    else likedPhotoIds.add(photoId);
+    photoLikeCounts.set(photoId, optimistic);
+    saveLikedPhotoIds();
+    syncLikeButtons(photoId);
+    playUiClick();
+
+    const cfg = getSupabaseConfig();
+    if (!cfg.enabled) return;
+    try {
+      const res = await fetch(`${cfg.url}/rest/v1/rpc/toggle_photo_like`, {
+        method: "POST",
+        headers: buildSupabaseHeaders(cfg.anonKey, { "Content-Type": "application/json" }),
+        body: JSON.stringify({ p_photo_id: photoId, p_delta: delta })
+      });
+      if (!res.ok) return;
+      const serverCount = await res.json();
+      if (typeof serverCount === "number") {
+        photoLikeCounts.set(photoId, Math.max(0, serverCount));
+        syncLikeButtons(photoId);
+      }
+    } catch (_) {
+      // Pertahankan state lokal jika offline
+    }
+  }
+
   function setLightboxZoom(zoomed) {
     isLightboxZoomed = Boolean(zoomed);
+    const useLoupe = isLightboxZoomed && finePointerQuery.matches && Boolean(lbLoupeEl);
     if (lbFigureEl) {
       lbFigureEl.classList.toggle("is-zoomed", isLightboxZoomed);
+      lbFigureEl.classList.toggle("is-loupe", useLoupe);
+    }
+    if (lbLoupeEl && !useLoupe) {
+      lbLoupeEl.classList.remove("is-active");
     }
     if (lbImageEl && !isLightboxZoomed) {
       lbImageEl.style.transformOrigin = "center center";
@@ -893,6 +1054,7 @@
     renderExif(photo.exif);
     renderCameraHud(photo.exif);
     updateLightboxAmbient(photo);
+    syncLikeButtons(photo.id);
 
     if (lbSlideshowToggleBtn && lbSlideshowToggleBtn.getAttribute("aria-pressed") === "true") {
       scheduleSlideshowTick();
@@ -1765,6 +1927,12 @@
         setLightboxZoom(!isLightboxZoomed);
       });
     }
+    if (lbLikeBtn) {
+      lbLikeBtn.addEventListener("click", () => {
+        const photo = filteredPhotos[currentIndex];
+        if (photo) togglePhotoLike(photo.id);
+      });
+    }
     if (lbImageEl) {
       lbImageEl.addEventListener("click", () => {
         playUiClick();
@@ -1773,9 +1941,34 @@
       lbImageEl.addEventListener("pointermove", (e) => {
         if (!isLightboxZoomed) return;
         const rect = lbImageEl.getBoundingClientRect();
-        const xPct = Math.max(0, Math.min(100, ((e.clientX - rect.left) / rect.width) * 100));
-        const yPct = Math.max(0, Math.min(100, ((e.clientY - rect.top) / rect.height) * 100));
-        lbImageEl.style.transformOrigin = `${xPct.toFixed(1)}% ${yPct.toFixed(1)}%`;
+        const relX = Math.max(0, Math.min(rect.width, e.clientX - rect.left));
+        const relY = Math.max(0, Math.min(rect.height, e.clientY - rect.top));
+        const xPct = (relX / rect.width) * 100;
+        const yPct = (relY / rect.height) * 100;
+
+        if (lbLoupeEl && lbFigureEl && lbFigureEl.classList.contains("is-loupe")) {
+          const figRect = lbFigureEl.getBoundingClientRect();
+          const zoomFactor = 2.6;
+          const loupeX = e.clientX - figRect.left;
+          const loupeY = e.clientY - figRect.top;
+          const bgW = rect.width * zoomFactor;
+          const bgH = rect.height * zoomFactor;
+          const loupeHalf = lbLoupeEl.offsetWidth / 2 || 78;
+          const bgX = -(relX * zoomFactor - loupeHalf);
+          const bgY = -(relY * zoomFactor - loupeHalf);
+
+          lbLoupeEl.style.left = `${loupeX}px`;
+          lbLoupeEl.style.top = `${loupeY}px`;
+          lbLoupeEl.style.backgroundImage = `url("${lbImageEl.currentSrc || lbImageEl.src}")`;
+          lbLoupeEl.style.backgroundSize = `${bgW}px ${bgH}px`;
+          lbLoupeEl.style.backgroundPosition = `${bgX}px ${bgY}px`;
+          lbLoupeEl.classList.add("is-active");
+        } else {
+          lbImageEl.style.transformOrigin = `${xPct.toFixed(1)}% ${yPct.toFixed(1)}%`;
+        }
+      });
+      lbImageEl.addEventListener("pointerleave", () => {
+        if (lbLoupeEl) lbLoupeEl.classList.remove("is-active");
       });
     }
     if (lbCopyLinkBtn) {
@@ -1939,6 +2132,8 @@
 
     let activeFrame = "polaroid";
     let activeFilter = "normal";
+    let activeMode = "single";
+    const modeListEl = document.getElementById("pb-mode-list");
     let mediaStream = null;
     let isCapturing = false;
     let wallItems = [];
@@ -2294,6 +2489,25 @@
       });
     }
 
+    if (modeListEl) {
+      const modeBtns = Array.from(modeListEl.querySelectorAll("[data-pb-mode]"));
+      modeBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const mode = btn.dataset.pbMode === "strip" ? "strip" : "single";
+          activeMode = mode;
+          modeBtns.forEach((b) => {
+            const active = b.dataset.pbMode === mode;
+            b.classList.toggle("is-active", active);
+            b.setAttribute("aria-pressed", String(active));
+          });
+          if (captureBtn && !isCapturing) {
+            captureBtn.textContent = mode === "strip" ? "Ambil Strip 3 Pose" : "Ambil Foto (3-2-1)";
+          }
+          playUiClick();
+        });
+      });
+    }
+
     if (filterListEl) {
       const filterBtns = Array.from(filterListEl.querySelectorAll("[data-pb-filter]"));
       filterBtns.forEach((btn) => {
@@ -2318,18 +2532,7 @@
       return "none";
     }
 
-    function renderFramedPhoto() {
-      const outW = 900;
-      const outH = 780;
-      const canvas = document.createElement("canvas");
-      canvas.width = outW;
-      canvas.height = outH;
-      const ctx = canvas.getContext("2d");
-      if (!ctx) return null;
-
-      const caption = (captionInputEl?.value || "").trim() || "Visitor Booth";
-      const dateStr = new Date().toLocaleDateString("id-ID", { day: "2-digit", month: "short", year: "numeric" });
-
+    function drawFrameBase(ctx, outW, outH) {
       let padX = 44;
       let padTop = 44;
       let padBottom = 136;
@@ -2367,14 +2570,13 @@
         ctx.lineWidth = 3;
         ctx.strokeRect(18, 18, outW - 36, outH - 36);
       }
+      return { padX, padTop, padBottom };
+    }
 
-      const photoW = outW - padX * 2;
-      const photoH = outH - padTop - padBottom;
-
-      // Draw mirrored & center-cropped video frame
+    function drawMirroredVideoCrop(ctx, destX, destY, destW, destH) {
       const vw = videoEl.videoWidth || 1280;
       const vh = videoEl.videoHeight || 960;
-      const targetRatio = photoW / photoH;
+      const targetRatio = destW / destH;
       const srcRatio = vw / vh;
       let sx = 0;
       let sy = 0;
@@ -2387,101 +2589,172 @@
         sh = vw / targetRatio;
         sy = (vh - sh) / 2;
       }
-
       ctx.save();
       ctx.filter = getCanvasFilterCss(activeFilter);
-      ctx.translate(padX + photoW, padTop);
+      ctx.translate(destX + destW, destY);
       ctx.scale(-1, 1);
-      ctx.drawImage(videoEl, sx, sy, sw, sh, 0, 0, photoW, photoH);
+      ctx.drawImage(videoEl, sx, sy, sw, sh, 0, 0, destW, destH);
       ctx.restore();
+    }
 
-      // Frame caption & studio stamp
+    function drawFrameStamp(ctx, outW, outH, padX, padBottom, scale = 1) {
+      const caption = (captionInputEl?.value || "").trim() || "Visitor Booth";
+      const dateStr = new Date().toLocaleDateString("id-ID", { day: "2-digit", month: "short", year: "numeric" });
       const isDarkFrame = activeFrame === "film" || activeFrame === "neon";
+
       ctx.fillStyle = isDarkFrame ? "#f8fafc" : "#0f172a";
-      ctx.font = '700 28px "Plus Jakarta Sans", sans-serif';
+      ctx.font = `700 ${Math.round(28 * scale)}px "Plus Jakarta Sans", sans-serif`;
       ctx.textAlign = "left";
-      ctx.fillText(caption, padX, outH - padBottom + 54);
+      ctx.fillText(caption, padX, outH - padBottom + Math.round(54 * scale));
 
       ctx.fillStyle = activeFrame === "neon" ? "#38d9f5" : isDarkFrame ? "#94a3b8" : "#64748b";
-      ctx.font = '500 18px "JetBrains Mono", monospace';
-      ctx.fillText(`MIRZA STUDIO · ${dateStr}`, padX, outH - padBottom + 92);
+      ctx.font = `500 ${Math.round(18 * scale)}px "JetBrains Mono", monospace`;
+      ctx.fillText(`MIRZA STUDIO · ${dateStr}`, padX, outH - padBottom + Math.round(92 * scale));
 
       if (activeFrame === "film") {
         ctx.textAlign = "right";
-        ctx.fillText("35MM · A6400", outW - padX, outH - padBottom + 92);
+        ctx.fillText("35MM · A6400", outW - padX, outH - padBottom + Math.round(92 * scale));
       }
+    }
 
+    function renderFramedPhoto() {
+      const outW = 900;
+      const outH = 780;
+      const canvas = document.createElement("canvas");
+      canvas.width = outW;
+      canvas.height = outH;
+      const ctx = canvas.getContext("2d");
+      if (!ctx) return null;
+
+      const { padX, padTop, padBottom } = drawFrameBase(ctx, outW, outH);
+      drawMirroredVideoCrop(ctx, padX, padTop, outW - padX * 2, outH - padTop - padBottom);
+      drawFrameStamp(ctx, outW, outH, padX, padBottom, 1);
       return canvas.toDataURL("image/jpeg", 0.86);
     }
 
-    if (captureBtn) {
-      captureBtn.addEventListener("click", () => {
-        if (!mediaStream || isCapturing) return;
-        isCapturing = true;
-        captureBtn.disabled = true;
+    function captureSnapshotCanvas(w, h) {
+      const snap = document.createElement("canvas");
+      snap.width = w;
+      snap.height = h;
+      const sctx = snap.getContext("2d");
+      if (!sctx) return null;
+      drawMirroredVideoCrop(sctx, 0, 0, w, h);
+      return snap;
+    }
 
+    function renderStripPhoto(snaps) {
+      const outW = 620;
+      const outH = 1480;
+      const canvas = document.createElement("canvas");
+      canvas.width = outW;
+      canvas.height = outH;
+      const ctx = canvas.getContext("2d");
+      if (!ctx) return null;
+
+      const { padX, padTop, padBottom } = drawFrameBase(ctx, outW, outH);
+      const gap = 24;
+      const slotW = outW - padX * 2;
+      const availH = outH - padTop - padBottom - gap * (snaps.length - 1);
+      const slotH = Math.floor(availH / snaps.length);
+
+      snaps.forEach((snap, idx) => {
+        const y = padTop + idx * (slotH + gap);
+        ctx.drawImage(snap, padX, y, slotW, slotH);
+      });
+      drawFrameStamp(ctx, outW, outH, padX, padBottom, 0.88);
+      return canvas.toDataURL("image/jpeg", 0.86);
+    }
+
+    function runCountdown(labelPrefix = "") {
+      return new Promise((resolve) => {
         let count = 3;
         if (countdownEl) {
-          countdownEl.textContent = String(count);
+          countdownEl.textContent = labelPrefix ? `${labelPrefix} · ${count}` : String(count);
           countdownEl.hidden = false;
         }
-
-        const tickTimer = window.setInterval(() => {
+        const timer = window.setInterval(() => {
           count -= 1;
           if (count > 0) {
-            if (countdownEl) countdownEl.textContent = String(count);
+            if (countdownEl) {
+              countdownEl.textContent = labelPrefix ? `${labelPrefix} · ${count}` : String(count);
+            }
             playUiClick();
             return;
           }
-          window.clearInterval(tickTimer);
+          window.clearInterval(timer);
           if (countdownEl) countdownEl.hidden = true;
-
           playShutterSound();
           if (flashEl) {
             flashEl.classList.add("is-flashing");
             window.setTimeout(() => flashEl.classList.remove("is-flashing"), 200);
           }
+          resolve();
+        }, 780);
+      });
+    }
 
-          const dataUrl = renderFramedPhoto();
-          const captionText = (captionInputEl?.value || "").trim();
+    if (captureBtn) {
+      captureBtn.addEventListener("click", async () => {
+        if (!mediaStream || isCapturing) return;
+        isCapturing = true;
+        captureBtn.disabled = true;
 
-          if (!dataUrl) {
-            isCapturing = false;
-            if (mediaStream) captureBtn.disabled = false;
-            return;
+        let dataUrl = null;
+        if (activeMode === "strip") {
+          const snaps = [];
+          for (let i = 1; i <= 3; i += 1) {
+            await runCountdown(`Pose ${i}/3`);
+            const snap = captureSnapshotCanvas(640, 480);
+            if (snap) snaps.push(snap);
+            if (i < 3) {
+              await new Promise((r) => window.setTimeout(r, 420));
+            }
           }
+          if (snaps.length === 3) {
+            dataUrl = renderStripPhoto(snaps);
+          }
+        } else {
+          await runCountdown("");
+          dataUrl = renderFramedPhoto();
+        }
 
-          if (!useSupabase) {
-            wallItems.unshift({
-              id: Date.now(),
-              caption: captionText,
-              dataUrl
-            });
-            wallItems = wallItems.slice(0, 12);
-            saveWall();
+        const captionText = (captionInputEl?.value || "").trim();
+        const resetCaptureBtn = () => {
+          captureBtn.textContent = activeMode === "strip" ? "Ambil Strip 3 Pose" : "Ambil Foto (3-2-1)";
+          isCapturing = false;
+          if (mediaStream) captureBtn.disabled = false;
+        };
+
+        if (!dataUrl) {
+          resetCaptureBtn();
+          return;
+        }
+
+        if (!useSupabase) {
+          wallItems.unshift({
+            id: Date.now(),
+            caption: captionText,
+            dataUrl
+          });
+          wallItems = wallItems.slice(0, 12);
+          saveWall();
+          renderWall();
+          resetCaptureBtn();
+          return;
+        }
+
+        captureBtn.textContent = "Mengunggah...";
+        uploadPhotoToSupabase(dataUrl, captionText, activeFrame)
+          .then((uploadedItem) => {
+            wallItems.unshift(uploadedItem);
             renderWall();
-            isCapturing = false;
-            if (mediaStream) captureBtn.disabled = false;
-            return;
-          }
-
-          captureBtn.textContent = "Mengunggah...";
-          uploadPhotoToSupabase(dataUrl, captionText, activeFrame)
-            .then((uploadedItem) => {
-              wallItems.unshift(uploadedItem);
-              renderWall();
-            })
-            .catch(() => {
-              if (wallCountEl) {
-                wallCountEl.textContent = "Gagal mengunggah ke Supabase. Coba lagi.";
-              }
-            })
-            .finally(() => {
-              captureBtn.textContent = "Ambil Foto (3-2-1)";
-              isCapturing = false;
-              if (mediaStream) captureBtn.disabled = false;
-            });
-        }, 850);
+          })
+          .catch(() => {
+            if (wallCountEl) {
+              wallCountEl.textContent = "Gagal mengunggah ke Supabase. Coba lagi.";
+            }
+          })
+          .finally(resetCaptureBtn);
       });
     }
 
@@ -2580,11 +2853,66 @@
   renderMarquee();
   renderFilters();
   renderGallery();
+  fetchPhotoLikes();
   observeRevealElements();
   updateParallax();
   updateScrollProgress();
-  initParticles();
+  // Latar darkroom tenang tanpa partikel konstelasi tech
+  const particleCanvasEl = document.getElementById("particle-canvas");
+  if (particleCanvasEl) particleCanvasEl.style.display = "none";
+  function initViewfinderAF() {
+    const viewfinderEl = document.getElementById("hero-viewfinder");
+    const reticleEl = document.getElementById("vf-af-reticle");
+    if (!viewfinderEl || !reticleEl) return;
+    if (prefersReducedMotion.matches || !finePointerQuery.matches) return;
+
+    let targetX = 0;
+    let targetY = 0;
+    let curX = 0;
+    let curY = 0;
+    let rafId = 0;
+    let active = false;
+
+    const tick = () => {
+      curX += (targetX - curX) * 0.18;
+      curY += (targetY - curY) * 0.18;
+      reticleEl.style.left = `${curX.toFixed(1)}px`;
+      reticleEl.style.top = `${curY.toFixed(1)}px`;
+      if (active || Math.abs(targetX - curX) > 0.3 || Math.abs(targetY - curY) > 0.3) {
+        rafId = window.requestAnimationFrame(tick);
+      } else {
+        rafId = 0;
+      }
+    };
+
+    viewfinderEl.addEventListener("pointerenter", (e) => {
+      const rect = viewfinderEl.getBoundingClientRect();
+      targetX = e.clientX - rect.left;
+      targetY = e.clientY - rect.top;
+      curX = targetX;
+      curY = targetY;
+      active = true;
+      reticleEl.classList.add("is-tracking");
+      if (!rafId) rafId = window.requestAnimationFrame(tick);
+    });
+
+    viewfinderEl.addEventListener("pointermove", (e) => {
+      const rect = viewfinderEl.getBoundingClientRect();
+      targetX = e.clientX - rect.left;
+      targetY = e.clientY - rect.top;
+      const locked = Boolean(e.target.closest(".hero-title, .btn-primary, .btn-secondary, .marquee-item"));
+      reticleEl.classList.toggle("is-locked", locked);
+      if (!rafId) rafId = window.requestAnimationFrame(tick);
+    });
+
+    viewfinderEl.addEventListener("pointerleave", () => {
+      active = false;
+      reticleEl.classList.remove("is-tracking", "is-locked");
+    });
+  }
+
   initViewfinderCursor();
+  initViewfinderAF();
   initPreloader();
   openPhotoFromHash();
 })();

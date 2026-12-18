@@ -16,7 +16,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
-    href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@1&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@1&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
     rel="stylesheet" />
   <script>
     (function () {
@@ -62,7 +62,7 @@
             <line x1="24" y1="81" x2="48" y2="41" />
             <line x1="24" y1="39" x2="72" y2="39" />
           </g>
-          <circle cx="60" cy="60" r="10" stroke="#38d9f5" stroke-width="1.8" />
+          <circle cx="60" cy="60" r="10" stroke="#e08b67" stroke-width="1.8" />
         </svg>
       </div>
 
@@ -190,7 +190,14 @@
     <main class="studio-main" id="top">
       <!-- Split Hero inside Sony A6400 Viewfinder HUD -->
       <section class="hero" id="intro" aria-label="Pengantar Portofolio">
-        <div class="hero-viewfinder">
+        <div class="hero-viewfinder" id="hero-viewfinder">
+          <div class="vf-af-reticle" id="vf-af-reticle" aria-hidden="true">
+            <span class="vf-af-corner vf-af-tl"></span>
+            <span class="vf-af-corner vf-af-tr"></span>
+            <span class="vf-af-corner vf-af-bl"></span>
+            <span class="vf-af-corner vf-af-br"></span>
+            <span class="vf-af-dot"></span>
+          </div>
           <span class="vf-bracket vf-tl" aria-hidden="true"></span>
           <span class="vf-bracket vf-tr" aria-hidden="true"></span>
           <span class="vf-bracket vf-bl" aria-hidden="true"></span>
@@ -400,6 +407,14 @@
 
               <div class="pb-controls">
                 <div class="pb-control-group">
+                  <span class="pb-label">Mode Jepret</span>
+                  <div class="pb-chips" id="pb-mode-list" role="group" aria-label="Pilih mode jepret photobooth">
+                    <button type="button" class="pb-chip is-active" data-pb-mode="single" aria-pressed="true">1 Foto</button>
+                    <button type="button" class="pb-chip" data-pb-mode="strip" aria-pressed="false">Strip 3 Pose</button>
+                  </div>
+                </div>
+
+                <div class="pb-control-group">
                   <span class="pb-label">Pilih Frame</span>
                   <div class="pb-chips" id="pb-frame-list" role="group" aria-label="Pilih frame photobooth">
                     <button type="button" class="pb-chip is-active" data-pb-frame="polaroid" aria-pressed="true">Klasik
@@ -548,6 +563,15 @@
       <div class="lightbox-topbar">
         <span class="lightbox-counter" id="lb-counter">1 / 1</span>
         <div class="lightbox-actions">
+          <button type="button" class="lb-btn lb-like-btn" id="lb-like-btn" aria-pressed="false"
+            title="Beri apresiasi untuk foto ini">
+            <svg class="like-heart-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              stroke-width="2" aria-hidden="true">
+              <path
+                d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
+            </svg>
+            <span class="lb-like-count" id="lb-like-count">0</span>
+          </button>
           <button type="button" class="lb-btn" id="lb-slideshow-toggle" aria-pressed="false"
             title="Putar slideshow otomatis">
             Slideshow
@@ -578,6 +602,7 @@
           </button>
           <figure class="lb-figure" id="lb-figure">
             <img id="lb-image" src="" alt="" decoding="async" />
+            <div class="lb-loupe" id="lb-loupe" aria-hidden="true"></div>
           </figure>
           <button type="button" class="lb-nav lb-next" id="lb-next" aria-label="Foto berikutnya">
             <span aria-hidden="true">›</span>
