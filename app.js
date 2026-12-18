@@ -621,18 +621,58 @@
     let didDrag = false;
     let startX = 0;
     let startAngle = 0;
+    let lastX = 0;
+    let lastMoveTime = 0;
+    let velocity = 0;
+    let inertiaRafId = 0;
+    let dragRafId = 0;
+
+    const stopInertia = () => {
+      if (inertiaRafId) {
+        window.cancelAnimationFrame(inertiaRafId);
+        inertiaRafId = 0;
+      }
+    };
+
+    const startInertia = () => {
+      stopInertia();
+      if (prefersReducedMotion.matches || Math.abs(velocity) < 0.15) return;
+      ring.classList.add("is-dragging");
+      const stepInertia = () => {
+        spiralAngle += velocity;
+        velocity *= 0.92;
+        applyRingTransform();
+        if (Math.abs(velocity) >= 0.12) {
+          inertiaRafId = window.requestAnimationFrame(stepInertia);
+        } else {
+          inertiaRafId = 0;
+          ring.classList.remove("is-dragging");
+        }
+      };
+      inertiaRafId = window.requestAnimationFrame(stepInertia);
+    };
 
     viewport.addEventListener("pointerdown", (e) => {
       if (e.button !== 0 && e.pointerType === "mouse") return;
+      stopInertia();
       dragging = true;
       didDrag = false;
       startX = e.clientX;
+      lastX = e.clientX;
+      lastMoveTime = performance.now();
+      velocity = 0;
       startAngle = spiralAngle;
     });
 
     viewport.addEventListener("pointermove", (e) => {
       if (!dragging) return;
       const dx = e.clientX - startX;
+      const now = performance.now();
+      const dt = Math.max(8, now - lastMoveTime);
+      const stepDx = e.clientX - lastX;
+      lastX = e.clientX;
+      lastMoveTime = now;
+
       if (!didDrag && Math.abs(dx) > 6) {
         didDrag = true;
         ring.classList.add("is-dragging");
@@ -643,15 +683,31 @@
         }
       }
       if (didDrag) {
-        spiralAngle = startAngle + dx * 0.35;
-        applyRingTransform();
+        const instantVel = (stepDx * 0.42) * (16 / dt);
+        velocity = velocity * 0.55 + instantVel * 0.45;
+        spiralAngle = startAngle + dx * 0.42;
+        if (!dragRafId) {
+          dragRafId = window.requestAnimationFrame(() => {
+            dragRafId = 0;
+            applyRingTransform();
+          });
+        }
       }
     });
 
     const endDrag = () => {
       if (!dragging) return;
       dragging = false;
-      ring.classList.remove("is-dragging");
+      if (dragRafId) {
+        window.cancelAnimationFrame(dragRafId);
+        dragRafId = 0;
+        applyRingTransform();
+      }
+      if (didDrag && Math.abs(velocity) >= 0.25) {
+        startInertia();
+      } else {
+        ring.classList.remove("is-dragging");
+      }
       window.setTimeout(() => {
         didDrag = false;
       }, 40);
@@ -795,6 +851,12 @@
   const lbLoupeEl = document.getElementById("lb-loupe");
   const lbLikeBtn = document.getElementById("lb-like-btn");
   const lbLikeCountEl = document.getElementById("lb-like-count");
+  const lbFilmstripEl = document.getElementById("lb-filmstrip");
+  const lbPaletteSwatchesEl = document.getElementById("lb-palette-swatches");
+  const lbInfoToggleBtn = document.getElementById("lb-info-toggle");
+  const lbInfoLabelEl = document.getElementById("lb-info-label");
+  const lbZoomLabelEl = document.getElementById("lb-zoom-label");
+  const lbCopyLabelEl = document.getElementById("lb-copy-label");
   const finePointerQuery = window.matchMedia("(pointer: fine)");
 
   const LIKES_STORAGE_KEY = "portfolio-photo-likes";
@@ -934,7 +996,7 @@
     }
     if (lbZoomToggleBtn) {
       lbZoomToggleBtn.setAttribute("aria-pressed", String(isLightboxZoomed));
-      lbZoomToggleBtn.textContent = isLightboxZoomed ? "Reset Zoom" : "Zoom";
+      if (lbZoomLabelEl) lbZoomLabelEl.textContent = isLightboxZoomed ? "Reset Zoom" : "Zoom";
     }
   }
 
@@ -961,6 +1023,74 @@
     });
   }
 
+  function renderLightboxFilmstrip() {
+    if (!lbFilmstripEl) return;
+    lbFilmstripEl.innerHTML = "";
+    filteredPhotos.forEach((photo, idx) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = `lb-thumb-btn${idx === currentIndex ? " is-active" : ""}`;
+      btn.setAttribute("aria-label", `Lihat ${photo.title}`);
+      const thumbImg = document.createElement("img");
+      thumbImg.src = getThumbSrc(photo);
+      thumbImg.alt = "";
+      thumbImg.decoding = "async";
+      btn.appendChild(thumbImg);
+      btn.addEventListener("click", () => {
+        if (idx === currentIndex) return;
+        currentIndex = idx;
+        updateLightboxContent();
+        playUiClick();
+      });
+      lbFilmstripEl.appendChild(btn);
+    });
+  }
+
+  function syncFilmstripActive() {
+    if (!lbFilmstripEl) return;
+    const buttons = Array.from(lbFilmstripEl.querySelectorAll(".lb-thumb-btn"));
+    buttons.forEach((btn, idx) => {
+      const active = idx === currentIndex;
+      btn.classList.toggle("is-active", active);
+      if (active) {
+        btn.scrollIntoView({ block: "nearest", inline: "center", behavior: "smooth" });
+      }
+    });
+  }
+
+  function renderPaletteSwatches(data) {
+    if (!lbPaletteSwatchesEl) return;
+    lbPaletteSwatchesEl.innerHTML = "";
+    // Ambil 5 titik representatif dari grid 8x8 (atas-kiri, atas-kanan, tengah, bawah-kiri, bawah-kanan)
+    const sampleCoords = [
+      [1, 1],
+      [6, 1],
+      [4, 4],
+      [1, 6],
+      [6, 6]
+    ];
+    const seen = new Set();
+    sampleCoords.forEach(([x, y]) => {
+      const offset = (y * 8 + x) * 4;
+      const hex = `#${[data[offset], data[offset + 1], data[offset + 2]]
+        .map((v) => v.toString(16).padStart(2, "0"))
+        .join("")}`;
+      if (seen.has(hex)) return;
+      seen.add(hex);
+
+      const chip = document.createElement("span");
+      chip.className = "lb-swatch";
+      const dot = document.createElement("span");
+      dot.className = "lb-swatch-dot";
+      dot.style.backgroundColor = hex;
+      const label = document.createElement("span");
+      label.textContent = hex.toUpperCase();
+      chip.appendChild(dot);
+      chip.appendChild(label);
+      lbPaletteSwatchesEl.appendChild(chip);
+    });
+  }
+
   function updateLightboxAmbient(photo) {
     if (!lightboxEl || !photo) return;
     const img = new Image();
@@ -974,6 +1104,7 @@
         if (!ctx) return;
         ctx.drawImage(img, 0, 0, 8, 8);
         const data = ctx.getImageData(0, 0, 8, 8).data;
+        renderPaletteSwatches(data);
         let r = 0;
         let g = 0;
         let b = 0;
@@ -1055,6 +1186,11 @@
     renderCameraHud(photo.exif);
     updateLightboxAmbient(photo);
     syncLikeButtons(photo.id);
+    if (lbFilmstripEl && lbFilmstripEl.childElementCount !== filteredPhotos.length) {
+      renderLightboxFilmstrip();
+    } else {
+      syncFilmstripActive();
+    }
 
     if (lbSlideshowToggleBtn && lbSlideshowToggleBtn.getAttribute("aria-pressed") === "true") {
       scheduleSlideshowTick();
@@ -1279,9 +1415,20 @@
     });
   }
 
+  function syncLightboxTheme(isLight) {
+    if (!lightboxEl) return;
+    const isDark = !isLight;
+    lightboxEl.classList.toggle("is-darkroom", isDark);
+    if (lbThemeToggleBtn) {
+      lbThemeToggleBtn.setAttribute("aria-pressed", String(isDark));
+      lbThemeToggleBtn.textContent = isDark ? "Mode Terang" : "Mode Gelap";
+    }
+  }
+
   function applyTheme(theme, persist = false) {
     const isLight = theme === "light";
     document.documentElement.setAttribute("data-theme", isLight ? "light" : "dark");
+    syncLightboxTheme(isLight);
     if (themeToggleBtn) {
       themeToggleBtn.setAttribute("aria-pressed", String(isLight));
       themeToggleBtn.setAttribute(
@@ -1977,10 +2124,20 @@
         if (navigator.clipboard && navigator.clipboard.writeText) {
           navigator.clipboard.writeText(url).catch(() => {});
         }
-        lbCopyLinkBtn.textContent = "Tersalin!";
+        if (lbCopyLabelEl) lbCopyLabelEl.textContent = "Tersalin!";
         window.setTimeout(() => {
-          lbCopyLinkBtn.textContent = "Salin Link";
+          if (lbCopyLabelEl) lbCopyLabelEl.textContent = "Salin Link";
         }, 1600);
+      });
+    }
+    if (lbInfoToggleBtn && lightboxEl) {
+      lbInfoToggleBtn.addEventListener("click", () => {
+        const focusMode = lightboxEl.classList.toggle("is-focus-mode");
+        lbInfoToggleBtn.setAttribute("aria-pressed", String(focusMode));
+        if (lbInfoLabelEl) {
+          lbInfoLabelEl.textContent = focusMode ? "Tampilkan Info" : "Fokus Penuh";
+        }
+        playUiClick();
       });
     }
   }
