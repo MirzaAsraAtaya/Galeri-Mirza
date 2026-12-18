@@ -1,0 +1,8 @@
+Taruh file audio MP3 lagu "An Art Gallery Could Never Be as Unique as You - mrld" di folder ini dengan nama tepat:
+
+an-art-gallery.mp3
+
+Sehingga path lengkapnya menjadi:
+assets/audio/an-art-gallery.mp3
+
+Setelah file ditaruh, muat ulang http://localhost:8000 (Ctrl + Shift + R) lalu klik tombol Play di pojok kanan bawah.

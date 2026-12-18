@@ -240,46 +240,6 @@ window.PORTFOLIO_DATA = {
       }
     },
     {
-      id: "artefak-tengkorak-merah",
-      title: "Jejak Prasejarah",
-      category: "Budaya",
-      location: "Tenggarong",
-      date: "2026",
-      src: "assets/photos/foto-09.jpg",
-      width: 6000,
-      height: 3376,
-      story:
-        "Koleksi artefak di dalam vitrin pameran yang ditata simetris di atas latar merah menyala.",
-      exif: {
-        camera: "SONY ILCE-6400",
-        lens: "E PZ 16-50mm F3.5-5.6 OSS",
-        focalLength: "39mm",
-        aperture: "f/4.5",
-        shutter: "1/80s",
-        iso: "800"
-      }
-    },
-    {
-      id: "naskah-kuno-alas-merah",
-      title: "Lembaran Manuskrip Lama",
-      category: "Budaya",
-      location: "Tenggarong",
-      date: "2026",
-      src: "assets/photos/foto-11.jpg",
-      width: 6000,
-      height: 3376,
-      story:
-        "Naskah tulisan tangan yang dibuka di atas alas merah di ruang museum.",
-      exif: {
-        camera: "SONY ILCE-6400",
-        lens: "E PZ 16-50mm F3.5-5.6 OSS",
-        focalLength: "24mm",
-        aperture: "f/3.5",
-        shutter: "1/100s",
-        iso: "1600"
-      }
-    },
-    {
       id: "lukisan-potret-rupiah",
       title: "Tekstur Kanvas & Simbol",
       category: "Budaya",
@@ -300,8 +260,8 @@ window.PORTFOLIO_DATA = {
       }
     },
     {
-      id: "potret-lereng-hijau",
-      title: "Potret di Lereng Hijau",
+      id: "Teras",
+      title: "Teras",
       category: "Potret",
       location: "Samarinda",
       date: "2026",
@@ -309,7 +269,7 @@ window.PORTFOLIO_DATA = {
       width: 905,
       height: 1206,
       story:
-        "Potret kasual di depan lereng berumput hijau dengan ekspresi spontan.",
+        "?.",
       exif: {
         camera: "SONY ILCE-6400"
       }
