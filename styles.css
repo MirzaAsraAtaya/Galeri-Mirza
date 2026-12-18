@@ -99,13 +99,36 @@ body {
   transition: background-color 320ms ease, color 320ms ease;
 }
 
-/* Ambient Blue-Purple Glow Background (Photo 1 reference, R-01 override approved) */
+/* Darkroom & Museum Background: Studio Spotlight, Lens Vignette & Film Grain */
 .ambient-bg {
   position: fixed;
   inset: 0;
   z-index: 0;
   overflow: hidden;
   pointer-events: none;
+  background:
+    radial-gradient(ellipse 68% 46% at 50% 14%, rgba(203, 213, 225, 0.085) 0%, transparent 72%),
+    radial-gradient(ellipse 75% 65% at 50% 45%, transparent 45%, rgba(2, 4, 10, 0.72) 100%);
+}
+
+.ambient-bg::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  opacity: 0.045;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='0.9'/%3E%3C/svg%3E");
+  background-repeat: repeat;
+}
+
+html[data-theme="light"] .ambient-bg {
+  background:
+    radial-gradient(ellipse 70% 48% at 50% 14%, rgba(255, 255, 255, 0.72) 0%, transparent 74%),
+    radial-gradient(ellipse 80% 70% at 50% 45%, transparent 50%, rgba(154, 91, 50, 0.09) 100%);
+}
+
+html[data-theme="light"] .ambient-bg::after {
+  opacity: 0.032;
+  mix-blend-mode: multiply;
 }
 
 .particle-canvas {
@@ -805,6 +828,7 @@ html[data-theme="light"] .nav-pill-theme .icon-sun {
 
 /* Split Hero inside Sony A6400 Viewfinder HUD */
 .hero {
+  position: relative;
   max-width: 1380px;
   margin-inline: auto;
   min-height: calc(100dvh - clamp(1rem, 3.6vw, 3rem));
@@ -813,7 +837,28 @@ html[data-theme="light"] .nav-pill-theme .icon-sun {
   padding: clamp(5rem, 7vw, 6rem) 0 clamp(2rem, 4vw, 3.25rem);
 }
 
+.hero::before {
+  content: "";
+  position: absolute;
+  inset: -4% -6%;
+  z-index: 0;
+  background-image: url("assets/thumbs/foto-04.webp");
+  background-size: cover;
+  background-position: center;
+  filter: blur(46px) grayscale(100%);
+  opacity: 0.15;
+  pointer-events: none;
+  -webkit-mask-image: radial-gradient(ellipse 72% 68% at 50% 50%, #000 35%, transparent 100%);
+  mask-image: radial-gradient(ellipse 72% 68% at 50% 50%, #000 35%, transparent 100%);
+}
+
+html[data-theme="light"] .hero::before {
+  opacity: 0.08;
+  filter: blur(48px) grayscale(100%);
+}
+
 .hero-viewfinder {
+  z-index: 1;
   position: relative;
   overflow: hidden;
   width: 100%;
