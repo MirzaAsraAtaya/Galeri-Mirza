@@ -43,20 +43,20 @@ html[data-theme="light"] {
   --bg-canvas: rgba(252, 249, 243, 0.72);
   --bg-card: rgba(255, 253, 249, 0.9);
   --bg-elevated: #efe8da;
-  --ink-primary: #1a1816;
-  --ink-secondary: #4e4942;
-  --ink-muted: #787168;
-  --border-subtle: rgba(41, 35, 28, 0.12);
-  --border-control: rgba(41, 35, 28, 0.24);
+  --ink-primary: #4a2812;
+  --ink-secondary: #6b452c;
+  --ink-muted: #8a644b;
+  --border-subtle: rgba(74, 40, 18, 0.14);
+  --border-control: rgba(74, 40, 18, 0.26);
   --accent: #9a5b32;
   --accent-dark: #ffffff;
 
   --nav-bg: rgba(252, 249, 243, 0.72);
   --nav-bg-scrolled: rgba(252, 249, 243, 0.92);
-  --nav-border: rgba(41, 35, 28, 0.14);
-  --nav-border-scrolled: rgba(41, 35, 28, 0.22);
-  --nav-ink: #4e4942;
-  --nav-ink-active: #1a1816;
+  --nav-border: rgba(74, 40, 18, 0.16);
+  --nav-border-scrolled: rgba(74, 40, 18, 0.24);
+  --nav-ink: #6b452c;
+  --nav-ink-active: #4a2812;
   --nav-indicator-bg: rgba(154, 91, 50, 0.12);
   --nav-indicator-border: rgba(154, 91, 50, 0.38);
   --nav-divider: rgba(41, 35, 28, 0.16);
@@ -1853,11 +1853,11 @@ html[data-theme="light"] .photo-frame::after {
 }
 
 html[data-theme="light"] .photo-title {
-  color: #1a1816;
+  color: #4a2812;
 }
 
 html[data-theme="light"] .photo-meta {
-  color: #4e4942;
+  color: #6b452c;
 }
 
 .photo-exif-pill {
