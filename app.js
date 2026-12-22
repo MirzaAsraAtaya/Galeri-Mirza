@@ -445,7 +445,7 @@
     photoCountEl.textContent = `${filteredPhotos.length} karya ditampilkan`;
     galleryGridEl.innerHTML = "";
     galleryGridEl.classList.toggle("is-spiral", galleryViewMode === "spiral");
-    galleryGridEl.classList.toggle("is-list", galleryViewMode === "list");
+    galleryGridEl.classList.toggle("is-museum", galleryViewMode === "museum");
 
     if (filteredPhotos.length === 0) {
       const empty = document.createElement("div");
@@ -460,8 +460,8 @@
       return;
     }
 
-    if (galleryViewMode === "list") {
-      renderListGallery();
+    if (galleryViewMode === "museum") {
+      renderMuseumGallery();
       return;
     }
 
@@ -523,16 +523,6 @@
       textGroup.appendChild(title);
       textGroup.appendChild(meta);
       caption.appendChild(textGroup);
-
-      const exifSummary = [photo.exif?.focalLength, photo.exif?.aperture]
-        .filter(Boolean)
-        .join(" ");
-      if (exifSummary) {
-        const pill = document.createElement("span");
-        pill.className = "photo-exif-pill";
-        pill.textContent = exifSummary;
-        caption.appendChild(pill);
-      }
 
       trigger.appendChild(frame);
       trigger.appendChild(caption);
@@ -763,58 +753,251 @@
     galleryGridEl.appendChild(stage);
   }
 
-  function renderListGallery() {
-    filteredPhotos.forEach((photo, index) => {
-      const row = document.createElement("button");
-      row.type = "button";
-      row.className = "list-row";
-      row.setAttribute("data-reveal", "");
-      row.setAttribute("aria-label", `Buka foto ${photo.title}`);
+  function renderMuseumGallery() {
+    const stage = document.createElement("div");
+    stage.className = "museum-stage";
 
-      const idxEl = document.createElement("span");
-      idxEl.className = "list-index";
-      idxEl.textContent = String(index + 1).padStart(2, "0");
+    const viewport = document.createElement("div");
+    viewport.className = "museum-viewport";
 
-      const thumb = document.createElement("img");
-      thumb.className = "list-thumb";
-      thumb.src = getThumbSrc(photo);
-      thumb.alt = photo.title;
-      thumb.loading = "lazy";
-      thumb.decoding = "async";
+    const arch = document.createElement("div");
+    arch.className = "museum-architecture";
+    const floor = document.createElement("div");
+    floor.className = "museum-floor-plane";
+    arch.appendChild(floor);
+    viewport.appendChild(arch);
 
-      const info = document.createElement("span");
+    const hudPill = document.createElement("div");
+    hudPill.className = "museum-hud-pill";
+    viewport.appendChild(hudPill);
+
+    const world = document.createElement("div");
+    world.className = "museum-world";
+    viewport.appendChild(world);
+
+    const count = filteredPhotos.length;
+    let camPos = 0;
+    let targetPos = 0;
+    let animRafId = 0;
+    let dragging = false;
+    let didDrag = false;
+    let startY = 0;
+    let startPos = 0;
+    let lastY = 0;
+    let lastTime = 0;
+    let velocity = 0;
+
+    const cards = filteredPhotos.map((photo, index) => {
+      const card = document.createElement("button");
+      card.type = "button";
+      card.className = "museum-artwork";
+      card.setAttribute("aria-label", `Buka foto ${photo.title}`);
+
+      const img = document.createElement("img");
+      img.src = getThumbSrc(photo);
+      img.alt = photo.title;
+      img.decoding = "async";
+      img.loading = index < 5 ? "eager" : "lazy";
+
+      const plaque = document.createElement("div");
+      plaque.className = "museum-plaque";
       const title = document.createElement("span");
-      title.className = "list-title";
+      title.className = "museum-plaque-title";
       title.textContent = photo.title;
-      const sub = document.createElement("span");
-      sub.className = "list-sub";
-      sub.textContent = [photo.location, photo.date].filter(Boolean).join(" · ");
-      info.appendChild(title);
-      info.appendChild(sub);
+      const meta = document.createElement("span");
+      meta.className = "museum-plaque-meta";
+      meta.textContent = photo.category || String(index + 1).padStart(2, "0");
+      plaque.appendChild(title);
+      plaque.appendChild(meta);
 
-      const cat = document.createElement("span");
-      cat.className = "list-cat";
-      cat.textContent = photo.category || "";
+      card.appendChild(img);
+      card.appendChild(plaque);
 
-      const exif = document.createElement("span");
-      exif.className = "list-exif";
-      const ex = photo.exif || {};
-      exif.textContent = [ex.focalLength, ex.aperture, ex.shutter, ex.iso ? `ISO ${ex.iso}` : ""]
-        .filter(Boolean)
-        .join(" · ") || ex.camera || ex.lens || "";
+      card.addEventListener("click", (e) => {
+        if (didDrag) {
+          e.stopPropagation();
+          return;
+        }
+        // Jika karya masih jauh di lorong, berjalan mendekat dulu; jika sudah di depan, buka Lightbox
+        if (Math.abs(index - targetPos) > 0.45) {
+          targetPos = index;
+          velocity = 0;
+          scheduleTick();
+          playUiClick();
+          return;
+        }
+        openLightbox(index, card);
+      });
 
-      row.appendChild(idxEl);
-      row.appendChild(thumb);
-      row.appendChild(info);
-      row.appendChild(cat);
-      row.appendChild(exif);
-
-      row.addEventListener("click", () => openLightbox(index, row));
-
-      galleryGridEl.appendChild(row);
+      world.appendChild(card);
+      return card;
     });
 
-    observeRevealElements();
+    const counterEl = document.createElement("span");
+    counterEl.className = "tunnel-counter";
+
+    const updateMuseum = () => {
+      const isMobile = window.innerWidth <= 768;
+      const wallOffset = isMobile ? 118 : 240;
+      const activeIdx = Math.max(0, Math.min(count - 1, Math.round(camPos)));
+      const activePhoto = filteredPhotos[activeIdx];
+      counterEl.textContent = `${activeIdx + 1} / ${count}`;
+      if (activePhoto) {
+        hudPill.textContent = `Ruang Pameran · ${activePhoto.title}`;
+      }
+
+      cards.forEach((card, index) => {
+        const rel = index - camPos;
+        if (rel < -1.1 || rel > 4.4) {
+          card.style.visibility = "hidden";
+          card.style.opacity = "0";
+          card.style.pointerEvents = "none";
+          return;
+        }
+
+        // Karya dipasang bergantian di dinding kiri & kanan lorong, lalu meluncur ke tengah saat didekati
+        const side = index % 2 === 0 ? -1 : 1;
+        const distAbs = Math.abs(rel);
+        const lateralFactor = Math.min(1, distAbs * 0.92);
+        const x = side * wallOffset * lateralFactor;
+        const z = -rel * 330;
+        const rotY = -side * 24 * lateralFactor;
+        const scale = rel < 0 ? 1 + Math.abs(rel) * 0.14 : Math.max(0.55, 1 - rel * 0.11);
+        const opacity = rel < 0 ? Math.max(0, 1 + rel * 1.25) : Math.max(0, 1 - rel * 0.22);
+
+        card.classList.toggle("is-focused", distAbs < 0.45);
+        card.style.visibility = "visible";
+        card.style.opacity = opacity.toFixed(3);
+        card.style.pointerEvents = rel > -0.45 && rel < 2.8 ? "auto" : "none";
+        card.style.zIndex = String(Math.round((5 - rel) * 10));
+        card.style.transform = `translate3d(calc(-50% + ${x.toFixed(1)}px), -50%, ${z.toFixed(1)}px) rotateY(${rotY.toFixed(1)}deg) scale(${scale.toFixed(3)})`;
+      });
+    };
+
+    const scheduleTick = () => {
+      if (animRafId) return;
+      const tick = () => {
+        if (!dragging) {
+          if (Math.abs(velocity) > 0.004) {
+            targetPos = Math.max(0, Math.min(count - 1, targetPos + velocity));
+            velocity *= 0.9;
+          } else {
+            velocity = 0;
+          }
+        }
+        const diff = targetPos - camPos;
+        camPos += diff * 0.16;
+        updateMuseum();
+        if (dragging || Math.abs(diff) > 0.003 || Math.abs(velocity) > 0.004) {
+          animRafId = window.requestAnimationFrame(tick);
+        } else {
+          camPos = targetPos;
+          updateMuseum();
+          animRafId = 0;
+        }
+      };
+      animRafId = window.requestAnimationFrame(tick);
+    };
+
+    updateMuseum();
+
+    viewport.addEventListener("pointerdown", (e) => {
+      if (e.button !== 0 && e.pointerType === "mouse") return;
+      dragging = true;
+      didDrag = false;
+      startY = e.clientY;
+      lastY = e.clientY;
+      lastTime = performance.now();
+      startPos = targetPos;
+      velocity = 0;
+    });
+
+    viewport.addEventListener("pointermove", (e) => {
+      if (!dragging) return;
+      const dy = e.clientY - startY;
+      const now = performance.now();
+      const dt = Math.max(8, now - lastTime);
+      const stepDy = e.clientY - lastY;
+      lastY = e.clientY;
+      lastTime = now;
+
+      if (!didDrag && Math.abs(dy) > 6) {
+        didDrag = true;
+        try {
+          viewport.setPointerCapture(e.pointerId);
+        } catch (_) {
+          // Abaikan
+        }
+      }
+      if (didDrag) {
+        const deltaPos = -dy / 140;
+        targetPos = Math.max(0, Math.min(count - 1, startPos + deltaPos));
+        const instVel = (-stepDy / 140) * (16 / dt);
+        velocity = velocity * 0.55 + instVel * 0.45;
+        scheduleTick();
+      }
+    });
+
+    const endDrag = () => {
+      if (!dragging) return;
+      dragging = false;
+      scheduleTick();
+      window.setTimeout(() => {
+        didDrag = false;
+      }, 40);
+    };
+    viewport.addEventListener("pointerup", endDrag);
+    viewport.addEventListener("pointercancel", endDrag);
+
+    viewport.addEventListener(
+      "wheel",
+      (e) => {
+        const delta = Math.abs(e.deltaY) >= Math.abs(e.deltaX) ? e.deltaY : e.deltaX;
+        if (Math.abs(delta) < 2) return;
+        e.preventDefault();
+        targetPos = Math.max(0, Math.min(count - 1, targetPos + delta * 0.0028));
+        scheduleTick();
+      },
+      { passive: false }
+    );
+
+    const controls = document.createElement("div");
+    controls.className = "spiral-controls";
+
+    const prevBtn = document.createElement("button");
+    prevBtn.type = "button";
+    prevBtn.className = "spiral-nav-btn";
+    prevBtn.textContent = "‹ Mundur";
+    prevBtn.addEventListener("click", () => {
+      targetPos = Math.max(0, Math.round(targetPos) - 1);
+      velocity = 0;
+      scheduleTick();
+      playUiClick();
+    });
+
+    const nextBtn = document.createElement("button");
+    nextBtn.type = "button";
+    nextBtn.className = "spiral-nav-btn";
+    nextBtn.textContent = "Maju ›";
+    nextBtn.addEventListener("click", () => {
+      targetPos = Math.min(count - 1, Math.round(targetPos) + 1);
+      velocity = 0;
+      scheduleTick();
+      playUiClick();
+    });
+
+    const hint = document.createElement("p");
+    hint.className = "spiral-hint";
+    hint.textContent = "Geser atau klik karya di dinding untuk berjalan mendekat & melihat penuh";
+
+    controls.appendChild(prevBtn);
+    controls.appendChild(counterEl);
+    controls.appendChild(nextBtn);
+
+    stage.appendChild(viewport);
+    stage.appendChild(controls);
+    stage.appendChild(hint);
+    galleryGridEl.appendChild(stage);
   }
 
   function renderExif(exif = {}) {
@@ -1300,11 +1483,34 @@
     });
   }
 
+  let hoveredNavItem = null;
+  let navScrollLockUntil = 0;
+
   function positionNavIndicator(targetEl) {
     if (!navIndicatorEl || !targetEl) return;
     navIndicatorEl.style.width = `${targetEl.offsetWidth}px`;
     navIndicatorEl.style.transform = `translateX(${targetEl.offsetLeft}px)`;
     navIndicatorEl.classList.add("is-ready");
+  }
+
+  const navLinksContainerEl = document.getElementById("nav-pill-links");
+  if (navLinksContainerEl && navItems.length) {
+    navItems.forEach((item) => {
+      item.addEventListener("pointerenter", () => {
+        hoveredNavItem = item;
+        positionNavIndicator(item);
+      });
+      item.addEventListener("click", () => {
+        navScrollLockUntil = performance.now() + 750;
+        const targetSection = item.dataset.navSection;
+        if (targetSection) setActiveNav(targetSection);
+      });
+    });
+    navLinksContainerEl.addEventListener("pointerleave", () => {
+      hoveredNavItem = null;
+      const activeEl = navItems.find((item) => item.classList.contains("is-active")) || navItems[0];
+      positionNavIndicator(activeEl);
+    });
   }
 
   function setActiveNav(sectionId) {
@@ -1320,7 +1526,7 @@
         item.removeAttribute("aria-current");
       }
     });
-    if (activeEl) {
+    if (activeEl && !hoveredNavItem) {
       positionNavIndicator(activeEl);
     }
   }
@@ -1330,7 +1536,7 @@
       siteHeaderEl.classList.toggle("is-scrolled", window.scrollY > 36);
     }
 
-    if (!navItems.length) return;
+    if (!navItems.length || performance.now() < navScrollLockUntil) return;
     const sections = navItems
       .map((item) => document.getElementById(item.dataset.navSection))
       .filter(Boolean);
@@ -1917,7 +2123,14 @@
       updateParallax();
     };
 
-    if (!preloaderEl || prefersReducedMotion.matches) {
+    let alreadyEntered = false;
+    try {
+      alreadyEntered = sessionStorage.getItem("portfolio-entered") === "1";
+    } catch (_) {
+      alreadyEntered = false;
+    }
+
+    if (!preloaderEl || prefersReducedMotion.matches || alreadyEntered) {
       if (preloaderEl) preloaderEl.hidden = true;
       revealSite();
       return;
@@ -1932,6 +2145,11 @@
     function finishPreloader(immediate = false) {
       if (finished) return;
       finished = true;
+      try {
+        sessionStorage.setItem("portfolio-entered", "1");
+      } catch (_) {
+        // Abaikan jika sessionStorage dibatasi
+      }
       if (percentEl) percentEl.textContent = "100";
       if (barEl) barEl.style.width = "100%";
       if (statusEl) statusEl.textContent = "Fokus terkunci.";
@@ -2172,7 +2390,7 @@
     function tick() {
       curX += (targetX - curX) * 0.2;
       curY += (targetY - curY) * 0.2;
-      cursorEl.style.transform = `translate3d(${(curX - 15).toFixed(1)}px, ${(curY - 15).toFixed(1)}px, 0)`;
+      cursorEl.style.transform = `translate3d(${curX.toFixed(1)}px, ${curY.toFixed(1)}px, 0) translate(-50%, -50%)`;
       if (active) {
         window.requestAnimationFrame(tick);
       }
@@ -2266,7 +2484,9 @@
     const filterListEl = document.getElementById("pb-filter-list");
     const captionInputEl = document.getElementById("pb-caption-input");
     const camToggleBtn = document.getElementById("pb-cam-toggle");
+    const camLabelEl = document.getElementById("pb-cam-label");
     const captureBtn = document.getElementById("pb-capture-btn");
+    const captureLabelEl = document.getElementById("pb-capture-label");
     const wallGridEl = document.getElementById("pb-wall-grid");
     const wallCountEl = document.getElementById("pb-wall-count");
     const clearWallBtn = document.getElementById("pb-clear-wall");
@@ -2586,7 +2806,8 @@
       videoEl.srcObject = null;
       if (placeholderEl) placeholderEl.hidden = false;
       if (statusMsgEl) statusMsgEl.textContent = "Kamera dimatikan. Nyalakan kembali untuk berfoto.";
-      if (camToggleBtn) camToggleBtn.textContent = "Nyalakan Kamera";
+      if (camToggleBtn) camToggleBtn.classList.remove("is-cam-on");
+      if (camLabelEl) camLabelEl.textContent = "Nyalakan Kamera";
       if (captureBtn) captureBtn.disabled = true;
     }
 
@@ -2613,7 +2834,8 @@
         videoEl.srcObject = mediaStream;
         await videoEl.play();
         if (placeholderEl) placeholderEl.hidden = true;
-        if (camToggleBtn) camToggleBtn.textContent = "Matikan Kamera";
+        if (camToggleBtn) camToggleBtn.classList.add("is-cam-on");
+        if (camLabelEl) camLabelEl.textContent = "Matikan Kamera";
         if (captureBtn) captureBtn.disabled = false;
       } catch (_) {
         if (statusMsgEl) {
@@ -2657,8 +2879,8 @@
             b.classList.toggle("is-active", active);
             b.setAttribute("aria-pressed", String(active));
           });
-          if (captureBtn && !isCapturing) {
-            captureBtn.textContent = mode === "strip" ? "Ambil Strip 3 Pose" : "Ambil Foto (3-2-1)";
+          if (captureLabelEl && !isCapturing) {
+            captureLabelEl.textContent = mode === "strip" ? "Ambil Strip 3 Pose" : "Ambil Foto (3-2-1)";
           }
           playUiClick();
         });
@@ -2877,7 +3099,9 @@
 
         const captionText = (captionInputEl?.value || "").trim();
         const resetCaptureBtn = () => {
-          captureBtn.textContent = activeMode === "strip" ? "Ambil Strip 3 Pose" : "Ambil Foto (3-2-1)";
+          if (captureLabelEl) {
+            captureLabelEl.textContent = activeMode === "strip" ? "Ambil Strip 3 Pose" : "Ambil Foto (3-2-1)";
+          }
           isCapturing = false;
           if (mediaStream) captureBtn.disabled = false;
         };
@@ -2900,7 +3124,7 @@
           return;
         }
 
-        captureBtn.textContent = "Mengunggah...";
+        if (captureLabelEl) captureLabelEl.textContent = "Mengunggah...";
         uploadPhotoToSupabase(dataUrl, captionText, activeFrame)
           .then((uploadedItem) => {
             wallItems.unshift(uploadedItem);

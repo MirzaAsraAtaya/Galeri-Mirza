@@ -96,7 +96,7 @@
   <div class="vf-cursor" id="vf-cursor" aria-hidden="true">
     <span class="vf-cursor-ring"></span>
     <span class="vf-cursor-dot"></span>
-    <span class="vf-cursor-label" id="vf-cursor-label">LIHAT</span>
+    <span class="vf-cursor-label" id="vf-cursor-label">Lihat</span>
   </div>
   <a href="#galeri" class="skip-link">Lewati ke galeri</a>
 
@@ -224,7 +224,7 @@
                 <span class="hero-name-gradient" id="hero-title">GALERI DIGITAL MIRZA</span>
               </h1>
               <p class="hero-subtitle hero-enter" id="hero-subtitle" style="--enter-delay: 200ms">
-                Setelah lihat-lihat foto di galeri, jangan lupa untuk mengabadikan momen kamu di photobooth ya!
+                Setelah lihat-lihat foto di galeri, jangan lupa untuk mengabadikan momenmu di photobooth ya!
               </p>
               <div class="hero-actions hero-enter" style="--enter-delay: 280ms">
                 <a href="#galeri" class="btn-primary">Lihat Galeri</a>
@@ -351,7 +351,7 @@
                 aria-label="Mode tampilan galeri" hidden>
                 <button type="button" class="view-btn is-active" data-view-mode="grid" aria-pressed="true">Grid</button>
                 <button type="button" class="view-btn" data-view-mode="spiral" aria-pressed="false">Spiral</button>
-                <button type="button" class="view-btn" data-view-mode="list" aria-pressed="false">List</button>
+                <button type="button" class="view-btn" data-view-mode="museum" aria-pressed="false">Galeri 3D</button>
               </div>
             </div>
           </div>
@@ -446,9 +446,21 @@
                 </div>
 
                 <div class="pb-actions">
-                  <button type="button" class="btn-primary" id="pb-cam-toggle">Nyalakan Kamera</button>
-                  <button type="button" class="btn-secondary pb-capture-btn" id="pb-capture-btn" disabled>
-                    Ambil Foto (3-2-1)
+                  <button type="button" class="pb-action-btn pb-cam-btn" id="pb-cam-toggle">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"
+                      aria-hidden="true">
+                      <rect x="2.5" y="6" width="14" height="12" rx="2" />
+                      <path d="M16.5 10.5L21.5 7.5V16.5L16.5 13.5" stroke-linejoin="round" />
+                    </svg>
+                    <span id="pb-cam-label">Nyalakan Kamera</span>
+                  </button>
+                  <button type="button" class="pb-action-btn pb-capture-btn" id="pb-capture-btn" disabled>
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"
+                      aria-hidden="true">
+                      <circle cx="12" cy="12" r="9" />
+                      <circle cx="12" cy="12" r="4.5" fill="currentColor" stroke="none" />
+                    </svg>
+                    <span id="pb-capture-label">Ambil Foto (3-2-1)</span>
                   </button>
                 </div>
               </div>

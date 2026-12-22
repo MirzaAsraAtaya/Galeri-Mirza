@@ -9,7 +9,8 @@ window.PORTFOLIO_DATA = {
       "Setelah lihat-lihat foto di galeri, jangan lupa untuk mengabadikan momenmu di photobooth ya!",
     aboutHeading: "Mirza Asra Ataya",
     bioParagraphs: [
-      "Berbasis di Samarinda, saya gemar menangkap momen spontan di ruang publik, permainan cahaya alami, serta potret keseharian yang sederhana namun berkesan."
+      "Berbasis di Samarinda, saya gemar menangkap momen spontan di ruang publik, permainan cahaya alami, serta potret keseharian yang sederhana namun berkesan.",
+      "Terbuka untuk kolaborasi visual, dokumentasi acara, maupun sesi potret. Jika ingin berdiskusi atau bekerja sama, silakan hubungi melalui Instagram."
     ],
     portraitSrc: "assets/photos/portrait-mirza.jpg",
     portraitWidth: 682,
