@@ -107,8 +107,8 @@ body {
   overflow: hidden;
   pointer-events: none;
   background:
-    radial-gradient(ellipse 64% 48% at 28% 32%, rgba(125, 211, 252, 0.14) 0%, rgba(141, 165, 210, 0.05) 50%, transparent 76%),
-    radial-gradient(ellipse 75% 65% at 50% 45%, transparent 45%, rgba(12, 12, 18, 0.72) 100%);
+    radial-gradient(ellipse 135% 78% at 50% 0%, rgba(125, 211, 252, 0.16) 0%, rgba(141, 165, 210, 0.06) 52%, transparent 84%),
+    radial-gradient(ellipse 90% 75% at 50% 50%, transparent 50%, rgba(12, 12, 18, 0.62) 100%);
 }
 
 .ambient-bg::after {
@@ -122,8 +122,8 @@ body {
 
 html[data-theme="light"] .ambient-bg {
   background:
-    radial-gradient(ellipse 64% 48% at 28% 32%, rgba(196, 146, 102, 0.22) 0%, rgba(154, 91, 50, 0.08) 52%, transparent 76%),
-    radial-gradient(ellipse 80% 70% at 50% 45%, transparent 50%, rgba(124, 68, 33, 0.11) 100%);
+    radial-gradient(ellipse 135% 78% at 50% 0%, rgba(196, 146, 102, 0.24) 0%, rgba(154, 91, 50, 0.09) 54%, transparent 84%),
+    radial-gradient(ellipse 90% 75% at 50% 50%, transparent 54%, rgba(124, 68, 33, 0.09) 100%);
 }
 
 html[data-theme="light"] .ambient-bg::after {
@@ -140,11 +140,7 @@ html[data-theme="light"] .ambient-bg::after {
 }
 
 .ambient-orb {
-  position: absolute;
-  border-radius: 50%;
-  filter: blur(110px);
-  will-change: transform;
-  transition: opacity 360ms ease, background 360ms ease;
+  display: none;
 }
 
 .orb-blue {
@@ -903,26 +899,6 @@ html[data-theme="light"] .nav-pill-theme .icon-sun {
   padding: clamp(5rem, 7vw, 6rem) 0 clamp(2rem, 4vw, 3.25rem);
 }
 
-.hero::before {
-  content: "";
-  position: absolute;
-  inset: -4% -6%;
-  z-index: 0;
-  background-image: url("assets/thumbs/foto-04.webp");
-  background-size: cover;
-  background-position: center;
-  filter: blur(46px) grayscale(100%);
-  opacity: 0.15;
-  pointer-events: none;
-  -webkit-mask-image: radial-gradient(ellipse 72% 68% at 50% 50%, #000 35%, transparent 100%);
-  mask-image: radial-gradient(ellipse 72% 68% at 50% 50%, #000 35%, transparent 100%);
-}
-
-html[data-theme="light"] .hero::before {
-  opacity: 0.08;
-  filter: blur(48px) grayscale(100%);
-}
-
 .hero-viewfinder {
   z-index: 1;
   position: relative;
@@ -932,7 +908,7 @@ html[data-theme="light"] .hero::before {
   border-radius: var(--radius-lg);
   border: 1px solid rgba(148, 163, 184, 0.22);
   background:
-    radial-gradient(ellipse 70% 62% at 26% 42%, rgba(186, 230, 253, 0.11) 0%, transparent 70%),
+    radial-gradient(ellipse 125% 72% at 50% 0%, rgba(186, 230, 253, 0.12) 0%, transparent 78%),
     radial-gradient(circle at 50% 50%, transparent 55%, rgba(12, 12, 18, 0.28) 100%);
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.04);
 }
@@ -1027,7 +1003,7 @@ html[data-theme="light"] .vf-af-reticle.is-locked {
 html[data-theme="light"] .hero-viewfinder {
   border-color: rgba(41, 35, 28, 0.18);
   background:
-    radial-gradient(ellipse 68% 60% at 26% 42%, rgba(196, 146, 102, 0.16) 0%, transparent 72%),
+    radial-gradient(ellipse 125% 72% at 50% 0%, rgba(196, 146, 102, 0.17) 0%, transparent 78%),
     linear-gradient(160deg, rgba(255, 253, 248, 0.86) 0%, rgba(249, 244, 234, 0.72) 100%);
   box-shadow:
     inset 0 0 0 8px rgba(245, 241, 232, 0.65),
